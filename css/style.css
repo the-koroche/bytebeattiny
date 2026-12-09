@@ -418,3 +418,39 @@ button:disabled { opacity: .38; cursor: not-allowed !important; }
   .transport-main,.transport-secondary { justify-content:space-between; }
   .seekbar-row { grid-template-columns:1fr; gap:5px; }
 }
+
+
+/* Expressive motion: restrained spring feedback with reduced-motion support. */
+:root {
+  --motion-expressive: 420ms cubic-bezier(.2, .8, .2, 1.15);
+  --motion-spatial: 520ms cubic-bezier(.2, .75, .25, 1);
+}
+button, .surface-card, .dialog-window, .cm-editor {
+  transition:
+    background-color var(--motion-spatial),
+    color var(--motion-spatial),
+    border-color var(--motion-spatial),
+    box-shadow var(--motion-spatial);
+}
+button:not(:disabled) {
+  transition:
+    transform var(--motion-expressive),
+    background-color var(--motion-spatial),
+    box-shadow var(--motion-spatial);
+}
+button:not(:disabled):active { transform:scale(.94); }
+.round-icon-button:hover, .icon-button:hover { transform:scale(1.06); }
+.play-button:hover { transform:scale(1.08); }
+.dialog-overlay:not([hidden]) .dialog-window {
+  animation: expressive-dialog-in 360ms cubic-bezier(.2,.8,.2,1.12) both;
+}
+@keyframes expressive-dialog-in {
+  from { opacity:0; transform:translateY(12px) scale(.96); }
+  to { opacity:1; transform:translateY(0) scale(1); }
+}
+.wave-seekbar::-webkit-slider-thumb { transition:transform var(--motion-expressive), box-shadow var(--motion-spatial); }
+.wave-seekbar:hover::-webkit-slider-thumb { transform:scale(1.12); box-shadow:0 2px 9px color-mix(in srgb,var(--primary) 40%,transparent); }
+@media (prefers-reduced-motion: reduce) {
+  .dialog-overlay:not([hidden]) .dialog-window { animation:none; }
+  button:not(:disabled), .wave-seekbar::-webkit-slider-thumb { transition:none; }
+}
