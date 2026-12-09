@@ -1,3 +1,4 @@
+import "./app/material.js";
 import { CodeEditor } from "./editor/editor.js";
 import { setupUI } from "./ui.js";
 import { loadCode } from "./player-manager.js";
