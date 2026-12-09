@@ -10,6 +10,17 @@
   <link rel="icon" href="favicon.ico">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/editor.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "@codemirror/state": "https://esm.sh/@codemirror/state@6.5.2",
+        "@codemirror/view": "https://esm.sh/@codemirror/view@6.36.5?external=@codemirror/state",
+        "@codemirror/commands": "https://esm.sh/@codemirror/commands@6.8.1?external=@codemirror/state,@codemirror/view",
+        "@codemirror/language": "https://esm.sh/@codemirror/language@6.11.3?external=@codemirror/state,@codemirror/view",
+        "@codemirror/lang-javascript": "https://esm.sh/@codemirror/lang-javascript@6.2.2?external=@codemirror/state,@codemirror/view,@codemirror/language"
+      }
+    }
+  </script>
 </head>
 <body>
   <div class="app-shell">
@@ -39,14 +50,7 @@
           </div>
         </div>
 
-        <div class="code-editor" id="code-editor">
-          <div class="gutter" aria-hidden="true"></div>
-          <div class="code-wrapper">
-            <pre aria-hidden="true"><code id="code-highlight"></code></pre>
-            <textarea id="code-input" aria-label="Bytebeat source code" spellcheck="false"
-              autocorrect="off" autocapitalize="off" autocomplete="off"></textarea>
-          </div>
-        </div>
+        <div class="code-editor" id="code-editor" aria-label="Bytebeat source editor"></div>
 
         <div class="editor-footer">
           <span class="editor-hint">Ctrl / ⌘ + Z to undo <span aria-hidden="true">·</span> Tab to indent</span>
@@ -79,6 +83,7 @@
       </aside>
 
       <section class="transport-card surface-card" aria-label="Playback controls">
+        <div class="transport-top">
         <div class="transport-main">
           <div class="transport-buttons" role="group" aria-label="Playback">
             <button id="stop-button" class="round-icon-button" type="button" title="Stop" aria-label="Stop">■</button>
@@ -88,8 +93,8 @@
             <button id="play-button" class="play-button" type="button" title="Play" aria-label="Play">▶</button>
           </div>
           <div class="time-control">
-            <label for="t-value">Sample position</label>
-            <div class="time-input-wrap"><span>t</span><input id="t-value" type="number" value="0" aria-label="Sample position"></div>
+            <label for="sample-index">Sample</label>
+            <div class="time-input-wrap"><input id="sample-index" type="number" value="0" aria-label="Sample index"><output id="elapsed-time" class="elapsed-time">00:00.000</output></div>
           </div>
         </div>
         <div class="transport-secondary">
@@ -100,6 +105,8 @@
           </div>
           <button id="export-sound-button" class="filled-button" type="button"><span aria-hidden="true">⇧</span> Export WAV</button>
         </div>
+        </div>
+        <div class="seekbar-row"><label for="seekbar">Playback position</label><input id="seekbar" class="wave-seekbar" type="range" min="0" max="1" value="0" step="1" disabled aria-label="Seek through played samples"></div>
       </section>
       </div>
     </main>
