@@ -145,6 +145,7 @@ export function setupPlaybackControls(codeEditor) {
     const value = Number(volumeRange.value);
     player.volume = value / 100;
     if (volumeValue) volumeValue.textContent = `${value}%`;
+    volumeRange.style.setProperty("--range-progress", `${(value / 150) * 100}%`);
   });
   volumeRange?.addEventListener("wheel", event => {
     event.preventDefault();
