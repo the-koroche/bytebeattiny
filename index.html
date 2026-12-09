@@ -13,11 +13,11 @@
   <script type="importmap">
     {
       "imports": {
-        "@codemirror/state": "https://esm.sh/@codemirror/state@6.5.2",
-        "@codemirror/view": "https://esm.sh/@codemirror/view@6.36.5?external=@codemirror/state",
-        "@codemirror/commands": "https://esm.sh/@codemirror/commands@6.8.1?external=@codemirror/state,@codemirror/view",
-        "@codemirror/language": "https://esm.sh/@codemirror/language@6.11.3?external=@codemirror/state,@codemirror/view",
-        "@codemirror/lang-javascript": "https://esm.sh/@codemirror/lang-javascript@6.2.2?external=@codemirror/state,@codemirror/view,@codemirror/language"
+        "@codemirror/state": "https://esm.sh/@codemirror/state@6.5.2?bundle",
+        "@codemirror/view": "https://esm.sh/@codemirror/view@6.36.5?bundle&external=@codemirror/state",
+        "@codemirror/commands": "https://esm.sh/@codemirror/commands@6.8.1?bundle&external=@codemirror/state,@codemirror/view",
+        "@codemirror/language": "https://esm.sh/@codemirror/language@6.11.3?bundle&external=@codemirror/state,@codemirror/view",
+        "@codemirror/lang-javascript": "https://esm.sh/@codemirror/lang-javascript@6.2.2?bundle&external=@codemirror/state,@codemirror/view,@codemirror/language"
       }
     }
   </script>
@@ -120,8 +120,8 @@
         <div class="dialog-heading"><p class="eyebrow">RENDER</p><h2 id="export-heading">Export audio</h2><p class="dialog-description">Render the selected time range to a WAV file.</p></div>
         <div class="form-row"><label for="export-speed">Playback speed</label><input type="number" id="export-speed" value="1" step="any"></div>
         <div class="form-row form-row--range">
-          <div class="form-field"><label for="export-range-start">Start t</label><input type="number" id="export-range-start" value="0"></div>
-          <div class="form-field"><label for="export-range-end">End t</label><input type="number" id="export-range-end" value="80000"></div>
+          <div class="form-field"><label for="export-range-start">Start sample</label><input type="number" id="export-range-start" value="0"></div>
+          <div class="form-field"><label for="export-range-end">End sample</label><input type="number" id="export-range-end" value="80000"></div>
         </div>
         <div class="export-progress"><progress class="progress-bar" id="export-progress-bar" value="0" max="100"></progress><output class="progress-value" id="export-progress-value">0%</output></div>
         <div class="dialog-actions"><button type="button" id="export-cancel" class="text-button">Cancel</button><button type="submit" id="export-sound" class="filled-button">Export WAV</button></div>
