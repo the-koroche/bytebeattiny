@@ -751,3 +751,32 @@ m-progress.progress-bar {
   overflow: visible;
   accent-color: auto;
 }
+
+
+/* Keep playback position as a slim native moving seekbar. */
+.seekbar-row .wave-seekbar {
+  height: 18px;
+}
+.seekbar-row .wave-seekbar::-webkit-slider-runnable-track {
+  height: 4px;
+  background:
+    linear-gradient(to right,var(--primary) 0 var(--seek-progress),var(--surface-high) var(--seek-progress) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 4'%3E%3Cpath d='M0 2 Q3 0 6 2 T12 2 T18 2 T24 2' fill='none' stroke='%23ffffff' stroke-opacity='.24' stroke-width='.7'/%3E%3C/svg%3E") repeat-x center/24px 4px;
+}
+.seekbar-row .wave-seekbar::-moz-range-track {
+  height: 4px;
+  background:
+    linear-gradient(to right,var(--primary) 0 var(--seek-progress),var(--surface-high) var(--seek-progress) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 4'%3E%3Cpath d='M0 2 Q3 0 6 2 T12 2 T18 2 T24 2' fill='none' stroke='%23ffffff' stroke-opacity='.24' stroke-width='.7'/%3E%3C/svg%3E") repeat-x center/24px 4px;
+}
+.seekbar-row .wave-seekbar::-webkit-slider-thumb {
+  width: 12px;
+  height: 12px;
+  margin-top: -4px;
+  border-width: 2px;
+}
+.seekbar-row .wave-seekbar::-moz-range-thumb {
+  width: 8px;
+  height: 8px;
+  border-width: 2px;
+}
