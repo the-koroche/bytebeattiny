@@ -761,13 +761,20 @@ class BytebeatPlayer {
      * @returns {{success: boolean, parsed?: ParsedBytebeat, error?: string}} Operation status details.
      */
     load(source) {
-        const directiveMatch = String(source).match(BytebeatParser.#bbtDirectiveBlockRegex);
+        const directiveMatch = String(source).match(/\/\*!\s*([\s\S]*?)\s*\*\//);
         const directiveLine = directiveMatch
             ? String(source).slice(0, directiveMatch.index).split("\n").length
             : null;
 
+        let parseFailed = false;
         try {
-            const parsed = BytebeatParser.parse(source);
+            let parsed;
+            try {
+                parsed = BytebeatParser.parse(source);
+            } catch (error) {
+                parseFailed = true;
+                throw error;
+            }
 
             if (parsed.type === 'funcbeat') {
                 const fn = new Function('t', `with(Math){ ${parsed.expression} }`);
@@ -792,7 +799,7 @@ class BytebeatPlayer {
             return {
                 success: false,
                 error: err.message,
-                line: directiveLine
+                line: parseFailed ? directiveLine : null
             };
         }
     }
