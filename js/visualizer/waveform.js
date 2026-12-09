@@ -32,9 +32,10 @@ export class WaveformVisualizer extends DataVisualizer {
         ctx.stroke();
     }
 
-    #drawEnvelope(data, start, count, centerY, amplitude, width, color) {
+    #drawFilledEnvelope(data, start, count, centerY, amplitude, width, color) {
         const { ctx } = this;
-        ctx.beginPath();
+        const upper = new Float32Array(width);
+        const lower = new Float32Array(width);
 
         for (let x = 0; x < width; x++) {
             const from = Math.floor((x / width) * count);
@@ -48,14 +49,25 @@ export class WaveformVisualizer extends DataVisualizer {
                 if (value > max) max = value;
             }
 
-            ctx.moveTo(x + 0.5, centerY - max * amplitude);
-            ctx.lineTo(x + 0.5, centerY - min * amplitude);
+            upper[x] = centerY - max * amplitude;
+            lower[x] = centerY - min * amplitude;
         }
 
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 1;
-        ctx.lineCap = "round";
-        ctx.stroke();
+        // Build a closed min/max envelope, preserving transient peaks per pixel.
+        ctx.beginPath();
+        ctx.moveTo(0, upper[0]);
+        for (let x = 1; x < width; x++) {
+            ctx.lineTo(x, upper[x]);
+        }
+        for (let x = width - 1; x >= 0; x--) {
+            ctx.lineTo(x, lower[x]);
+        }
+        ctx.closePath();
+
+        ctx.fillStyle = color;
+        ctx.globalAlpha = 0.28;
+        ctx.fill();
+        ctx.globalAlpha = 1;
     }
 
     render() {
@@ -78,10 +90,11 @@ export class WaveformVisualizer extends DataVisualizer {
         const centerY = height / 2;
         const amplitude = height * 0.45;
 
-        // Expand short buffers smoothly; preserve every peak when downsampling.
+        // Keep a clean connected line while samples fit across the canvas.
+        // Switch to a filled min/max envelope when multiple samples map to a pixel.
         const draw = count <= width
             ? this.#drawInterpolated.bind(this)
-            : this.#drawEnvelope.bind(this);
+            : this.#drawFilledEnvelope.bind(this);
 
         if (this.isMono) {
             draw(this.ringLeft, start, count, centerY, amplitude, width, this.colors.mono);
