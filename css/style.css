@@ -252,15 +252,20 @@ button:disabled { opacity: .38; cursor: not-allowed !important; }
   }
 
   .visualizer-card {
-    height: 190px;
-    min-height: 190px;
-    flex: 0 0 auto;
+    height: auto;
+    min-height: 0;
+    flex: 1 1 0;
   }
 
   .visualizer-stage {
+    height: auto;
     min-height: 0;
-    height: 88px;
-    flex: 1 1 auto;
+    flex: 1 1 0;
+  }
+
+  .visualizer-card .compact-heading,
+  .visualizer-card .visualizer-footer {
+    flex: 0 0 auto;
   }
 
   .transport-card {
