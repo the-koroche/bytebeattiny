@@ -7,6 +7,7 @@ const typeSelect = document.querySelector("#visualizer-type");
 const lessButton = document.querySelector("#visualizer-less");
 const moreButton = document.querySelector("#visualizer-more");
 const sizeOutput = document.querySelector("#visualizer-buffer-size");
+const visualizerCard = document.querySelector(".visualizer-card");
 
 let visualizer = null;
 let bufferSize = 8192;
@@ -26,6 +27,7 @@ function updateBufferControls() {
 }
 function recreateVisualizer() {
   visualizer?.destroy();
+  visualizerCard?.classList.toggle("is-off", typeSelect.value === "none");
   visualizer = (factories[typeSelect.value] || factories.waveform)();
   visualizer?.resize?.(bufferSize);
   visualizer?.start();
