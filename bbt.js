@@ -274,11 +274,21 @@ class BytebeatParser {
 
                 if (parsed.sampleRate) sampleRate = BytebeatParser.#parseSampleRate(parsed.sampleRate);
 
-                if (parsed.type) type = BytebeatParser.#resolveAlias(parsed.type,
-                    BytebeatParser.typeAliases, BytebeatParser.defaultType);
+                if (parsed.type) {
+                    const key = parsed.type.toLowerCase();
+                    if (!BytebeatParser.typeAliases[key]) {
+                        throw new Error(`Invalid bytebeat type: "${parsed.type}"`);
+                    }
+                    type = BytebeatParser.typeAliases[key];
+                }
 
-                if (parsed.notation) notation = BytebeatParser.#resolveAlias(parsed.notation,
-                    BytebeatParser.notationAliases, BytebeatParser.defaultNotation);
+                if (parsed.notation) {
+                    const key = parsed.notation.toLowerCase();
+                    if (!BytebeatParser.notationAliases[key]) {
+                        throw new Error(`Invalid notation: "${parsed.notation}"`);
+                    }
+                    notation = BytebeatParser.notationAliases[key];
+                }
 
             } else {
                 const tokens = content.split(/[\s,]+/).filter(Boolean);
@@ -306,6 +316,8 @@ class BytebeatParser {
                         found.notation = true;
                         continue;
                     }
+
+                    throw new Error(`Unknown bytebeat directive token: "${token}"`);
                 }
             }
         }
@@ -505,6 +517,7 @@ class BytebeatProcessor extends AudioWorkletProcessor {
         this.lastLeft = 0;
         this.lastRight = 0;
         this.lastIsStereo = false;
+        this.runtimeErrorReported = false;
 
         this.samplesSinceLastUpdate = 0;
         this.updateIntervalSamples = 512;
@@ -534,6 +547,7 @@ class BytebeatProcessor extends AudioWorkletProcessor {
 
     #loadExpression({ expression, bbtType, sampleRate, ctxSampleRate }) {
         try {
+            this.runtimeErrorReported = false;
             this.bbtType = bbtType || 'bytebeat';
             this.targetSampleRate = sampleRate || 8000;
             this.contextSampleRate = ctxSampleRate || 44100;
@@ -546,8 +560,12 @@ class BytebeatProcessor extends AudioWorkletProcessor {
             } else {
                 this.renderFn = new Function('t', \`with(Math){ return \${expression}; }\`);
             }
-        } catch {
+        } catch (error) {
             this.renderFn = null;
+            this.port.postMessage({
+                type: 'expression-error',
+                message: error?.message || 'Unable to compile expression in AudioWorklet'
+            });
         }
     }
 
@@ -593,7 +611,14 @@ class BytebeatProcessor extends AudioWorkletProcessor {
                     if (typeof value !== 'number' && !Array.isArray(value) && !ArrayBuffer.isView(value)) {
                         value = 0;
                     }
-                } catch {
+                } catch (error) {
+                    if (!this.runtimeErrorReported) {
+                        this.runtimeErrorReported = true;
+                        this.port.postMessage({
+                            type: 'expression-error',
+                            message: error?.message || 'Expression evaluation failed'
+                        });
+                    }
                     value = 0;
                 }
 
@@ -724,6 +749,10 @@ class BytebeatPlayer {
                 }
 
                 this.onTimeUpdate?.(this._t);
+            } else if (data.type === 'expression-error') {
+                this.eventbus.dispatchEvent(new CustomEvent('expression-error', {
+                    detail: { message: data.message || 'Expression evaluation failed' }
+                }));
             }
         };
 
@@ -744,8 +773,20 @@ class BytebeatPlayer {
      * @returns {{success: boolean, parsed?: ParsedBytebeat, error?: string}} Operation status details.
      */
     load(source) {
+        const directiveMatch = String(source).match(/\/\*!\s*([\s\S]*?)\s*\*\//);
+        const directiveLine = directiveMatch
+            ? String(source).slice(0, directiveMatch.index).split("\n").length
+            : null;
+
+        let parseFailed = false;
         try {
-            const parsed = BytebeatParser.parse(source);
+            let parsed;
+            try {
+                parsed = BytebeatParser.parse(source);
+            } catch (error) {
+                parseFailed = true;
+                throw error;
+            }
 
             if (parsed.type === 'funcbeat') {
                 const fn = new Function('t', `with(Math){ ${parsed.expression} }`);
@@ -766,7 +807,12 @@ class BytebeatPlayer {
             return { success: true, parsed };
         } catch (err) {
             console.warn("[BBT] Failed to parse. ", err.message);
-            return { success: false, error: err.message };
+            // Parser and directive errors originate in the /*! ... */ header.
+            return {
+                success: false,
+                error: err.message,
+                line: parseFailed ? directiveLine : null
+            };
         }
     }
 

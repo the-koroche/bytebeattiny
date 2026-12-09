@@ -31,13 +31,13 @@ const errorLineField = StateField.define({
     decorations = decorations.map(transaction.changes);
     for (const effect of transaction.effects) {
       if (!effect.is(setErrorDecorations)) continue;
-      const lineNumber = effect.value;
-      if (!lineNumber) return Decoration.none;
-      const line = transaction.state.doc.line(Math.min(lineNumber, transaction.state.doc.lines));
+      const diagnostic = effect.value;
+      if (!diagnostic?.line) return Decoration.none;
+      const line = transaction.state.doc.line(Math.max(1, Math.min(diagnostic.line, transaction.state.doc.lines)));
       return Decoration.set([
         Decoration.line({
           class: "cm-compiler-error-line",
-          attributes: { title: "Syntax error detected on this line" }
+          attributes: { title: diagnostic.message || "Compilation error" }
         }).range(line.from)
       ]);
     }
@@ -139,23 +139,31 @@ export class CodeEditor {
     return () => this.changeListeners.delete(listener);
   }
 
-  setError(hasError) {
-    if (!hasError) {
+  setError(diagnostic) {
+    if (!diagnostic) {
       this.view.dispatch({ effects: setErrorDecorations.of(null) });
       return;
     }
 
-    // Only underline a line when CodeMirror's parser can identify an exact
-    // malformed JavaScript location. Never guess from a compiler message.
-    let firstErrorLine = null;
-    syntaxTree(this.view.state).iterate({
-      enter: node => {
-        if (firstErrorLine === null && node.type.isError) {
-          firstErrorLine = this.view.state.doc.lineAt(node.from).number;
+    // Prefer a precise location reported by bbt.js (for example, a bad /*! directive).
+    // Otherwise use CodeMirror's JavaScript parser location when available.
+    let line = Number.isInteger(diagnostic.line) ? diagnostic.line : null;
+    if (!line) {
+      syntaxTree(this.view.state).iterate({
+        enter: node => {
+          if (line === null && node.type.isError) {
+            line = this.view.state.doc.lineAt(node.from).number;
+          }
         }
-      }
+      });
+    }
+
+    this.view.dispatch({
+      effects: setErrorDecorations.of(line ? {
+        line,
+        message: diagnostic.error || "Compilation error"
+      } : null)
     });
-    this.view.dispatch({ effects: setErrorDecorations.of(firstErrorLine) });
   }
 
   focus() {
