@@ -27,7 +27,7 @@ export function applyTheme(theme) {
 export function initializeTheme() {
   applyTheme(getInitialTheme());
   document.querySelector("#theme-toggle")?.addEventListener("click", () => {
-    applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+    applyTheme(document.documentElement.dataset.themeMode === "dark" ? "light" : "dark");
   });
 }
 
