@@ -5,128 +5,90 @@ export class WaveformVisualizer extends DataVisualizer {
         super(canvas, bbtplayer, bufferSize);
 
         this.colors = {
-            mono:  '#ffffff',
-            left:  '#00ff88',
-            right: '#ff66cc'
+            mono: "#ffffff",
+            left: "#00ff88",
+            right: "#ff66cc"
         };
-
-        this._lastX = 0;
-        this._lastY = null;
-        this._lastYLeft = null;
-        this._lastYRight = null;
     }
 
-    render(clearBackground = false) {
+    #drawInterpolated(data, start, count, centerY, amplitude, width, color) {
+        const { ctx } = this;
+        ctx.beginPath();
+        for (let x = 0; x < width; x++) {
+            const position = width <= 1 ? 0 : (x / (width - 1)) * (count - 1);
+            const index = Math.floor(position);
+            const fraction = position - index;
+            const a = data[(start + index) % this.capacity];
+            const b = data[(start + Math.min(index + 1, count - 1)) % this.capacity];
+            const value = a + (b - a) * fraction;
+            const y = centerY - value * amplitude;
+            if (x === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.25;
+        ctx.lineJoin = "round";
+        ctx.lineCap = "round";
+        ctx.stroke();
+    }
+
+    #drawEnvelope(data, start, count, centerY, amplitude, width, color) {
+        const { ctx } = this;
+        ctx.beginPath();
+
+        for (let x = 0; x < width; x++) {
+            const from = Math.floor((x / width) * count);
+            const to = Math.max(from + 1, Math.floor(((x + 1) / width) * count));
+            let min = 0;
+            let max = 0;
+
+            for (let i = from; i < Math.min(to, count); i++) {
+                const value = data[(start + i) % this.capacity];
+                if (value < min) min = value;
+                if (value > max) max = value;
+            }
+
+            ctx.moveTo(x + 0.5, centerY - max * amplitude);
+            ctx.lineTo(x + 0.5, centerY - min * amplitude);
+        }
+
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1;
+        ctx.lineCap = "round";
+        ctx.stroke();
+    }
+
+    render() {
         const { ctx, canvas } = this;
         const width = canvas.width;
         const height = canvas.height;
-
-        if (width === 0 || height === 0) return;
+        if (!width || !height) return;
 
         const theme = getComputedStyle(canvas);
         this.colors.mono = theme.getPropertyValue("--visualizer-wave").trim() || "#ffffff";
         this.colors.left = theme.getPropertyValue("--visualizer-left").trim() || "#00ff88";
         this.colors.right = theme.getPropertyValue("--visualizer-right").trim() || "#ff66cc";
 
-        if (clearBackground) {
-            ctx.clearRect(0, 0, width, height);
+        ctx.clearRect(0, 0, width, height);
 
-            this._lastX = 0;
-            this._lastYLeft = null;
-            this._lastYRight = null;
-        }
+        const count = Math.min(this.bufferSize, this.totalSamples, this.capacity);
+        if (count < 1) return;
 
-        const samplesPerPixel = Math.max(1, this.bufferSize / width);
-        const unread = this.getUnreadSamplesCount();
-        let colsToDraw = Math.floor(unread / samplesPerPixel);
-
-        if (colsToDraw <= 0) return;
-
-        if (colsToDraw > width) {
-            this.skipToLatest(width * samplesPerPixel);
-            colsToDraw = width;
-        }
-
-        const sampleChunkSize = Math.floor(colsToDraw * samplesPerPixel);
+        const start = this.getRecentStart(count);
         const centerY = height / 2;
         const amplitude = height * 0.45;
 
-        ctx.globalCompositeOperation = "copy";
-        ctx.drawImage(canvas, colsToDraw, 0, width - colsToDraw, height, 0, 0, width - colsToDraw, height);
-        ctx.globalCompositeOperation = "source-over";
-
-        ctx.clearRect(width - colsToDraw, 0, colsToDraw, height);
-
-        const startX = width - colsToDraw;
+        // Expand short buffers smoothly; preserve every peak when downsampling.
+        const draw = count <= width
+            ? this.#drawInterpolated.bind(this)
+            : this.#drawEnvelope.bind(this);
 
         if (this.isMono) {
-            ctx.strokeStyle = this.colors.mono;
-            ctx.lineWidth = 1;
-            ctx.beginPath();
-
-            let firstPoint = true;
-            for (let c = 0; c < colsToDraw; c++) {
-                const sampleOffset = Math.floor(c * samplesPerPixel);
-                const count = Math.max(1, Math.floor((c + 1) * samplesPerPixel) - sampleOffset);
-
-                const midIdx = sampleOffset + Math.floor(count / 2);
-                const val = this.ringLeft[(this.readPos + midIdx) % this.capacity];
-                const y = centerY - val * amplitude;
-                const x = startX + c;
-
-                if (firstPoint) {
-                    ctx.moveTo(x, y);
-                    firstPoint = false;
-                } else {
-                    ctx.lineTo(x, y);
-                }
-            }
-            ctx.stroke();
+            draw(this.ringLeft, start, count, centerY, amplitude, width, this.colors.mono);
         } else {
-            // Left channel
-            ctx.strokeStyle = this.colors.left;
-            ctx.lineWidth = 1;
-            ctx.beginPath();
-            let firstLeft = true;
-            for (let c = 0; c < colsToDraw; c++) {
-                const sampleOffset = Math.floor(c * samplesPerPixel);
-                const count = Math.max(1, Math.floor((c + 1) * samplesPerPixel) - sampleOffset);
-                const midIdx = sampleOffset + Math.floor(count / 2);
-                const val = this.ringLeft[(this.readPos + midIdx) % this.capacity];
-                const y = centerY - val * amplitude;
-                const x = startX + c;
-                if (firstLeft) {
-                    ctx.moveTo(x, y);
-                    firstLeft = false;
-                } else {
-                    ctx.lineTo(x, y);
-                }
-            }
-            ctx.stroke();
-
-            // Right channel
-            ctx.strokeStyle = this.colors.right;
-            ctx.lineWidth = 1;
-            ctx.beginPath();
-            let firstRight = true;
-            for (let c = 0; c < colsToDraw; c++) {
-                const sampleOffset = Math.floor(c * samplesPerPixel);
-                const count = Math.max(1, Math.floor((c + 1) * samplesPerPixel) - sampleOffset);
-                const midIdx = sampleOffset + Math.floor(count / 2);
-                const val = this.ringRight[(this.readPos + midIdx) % this.capacity];
-                const y = centerY - val * amplitude;
-                const x = startX + c;
-                if (firstRight) {
-                    ctx.moveTo(x, y);
-                    firstRight = false;
-                } else {
-                    ctx.lineTo(x, y);
-                }
-            }
-            ctx.stroke();
+            draw(this.ringLeft, start, count, centerY, amplitude, width, this.colors.left);
+            draw(this.ringRight, start, count, centerY, amplitude, width, this.colors.right);
         }
-
-        this.advanceRead(sampleChunkSize);
     }
 
     destroy() {
