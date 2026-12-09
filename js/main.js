@@ -5,11 +5,15 @@ import { initializeTheme } from "./app/theme.js";
 import { readSharedCode, writeSharedCode } from "./app/share-state.js";
 import { resizeVisualizerCanvas } from "./visualizer-manager.js";
 
+// Initialize theme controls before editor setup so a UI initialization error
+// cannot prevent the light/dark toggle from being wired.
+initializeTheme();
+
 const editorContainer = document.querySelector("#code-editor");
 const statusElement = document.querySelector("#error-text");
-const codeEditor = new CodeEditor(editorContainer);
+if (!editorContainer) throw new Error('Missing required "#code-editor" element.');
 
-initializeTheme();
+const codeEditor = new CodeEditor(editorContainer);
 setupUI(codeEditor);
 
 let shareTimer = 0;
