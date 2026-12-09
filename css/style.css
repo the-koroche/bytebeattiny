@@ -316,6 +316,7 @@ button:disabled { opacity: .38; cursor: not-allowed !important; }
 .visualizer-card.is-off {
   height: auto;
   min-height: 0;
+  flex: 0 0 auto;
 }
 
 .visualizer-card.is-off .compact-heading {
