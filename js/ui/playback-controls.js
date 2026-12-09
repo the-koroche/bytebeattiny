@@ -15,9 +15,11 @@ export function setupPlaybackControls(codeEditor) {
   let editingTime = false;
   let previousSpeed = 0;
 
-  ensurePlayer(newT => {
+  // Audio is initialized lazily from a playback-button gesture so browsers
+  // do not leave the app waiting on autoplay-blocked AudioContext.resume().
+  player.onTimeUpdate = newT => {
     if (!editingTime && sampleIndexInput) sampleIndexInput.value = String(newT);
-  }).catch(error => setStatus(error.message, true));
+  };
 
   function setStatus(message, isError = false) {
     if (!errorText) return;
