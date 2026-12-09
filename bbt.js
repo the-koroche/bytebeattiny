@@ -274,11 +274,21 @@ class BytebeatParser {
 
                 if (parsed.sampleRate) sampleRate = BytebeatParser.#parseSampleRate(parsed.sampleRate);
 
-                if (parsed.type) type = BytebeatParser.#resolveAlias(parsed.type,
-                    BytebeatParser.typeAliases, BytebeatParser.defaultType);
+                if (parsed.type) {
+                    const key = parsed.type.toLowerCase();
+                    if (!BytebeatParser.typeAliases[key]) {
+                        throw new Error(`Invalid bytebeat type: "${parsed.type}"`);
+                    }
+                    type = BytebeatParser.typeAliases[key];
+                }
 
-                if (parsed.notation) notation = BytebeatParser.#resolveAlias(parsed.notation,
-                    BytebeatParser.notationAliases, BytebeatParser.defaultNotation);
+                if (parsed.notation) {
+                    const key = parsed.notation.toLowerCase();
+                    if (!BytebeatParser.notationAliases[key]) {
+                        throw new Error(`Invalid notation: "${parsed.notation}"`);
+                    }
+                    notation = BytebeatParser.notationAliases[key];
+                }
 
             } else {
                 const tokens = content.split(/[\s,]+/).filter(Boolean);
@@ -306,6 +316,8 @@ class BytebeatParser {
                         found.notation = true;
                         continue;
                     }
+
+                    throw new Error(`Unknown bytebeat directive token: "${token}"`);
                 }
             }
         }
