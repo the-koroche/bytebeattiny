@@ -1,16 +1,13 @@
 :root {
   --syntax-comment:#82916f; --syntax-string:#d79b7d; --syntax-function:#d7c58a;
   --syntax-identifier:#9dc8dc; --syntax-operator:var(--editor-ink);
-  --syntax-keyword:#c5d7ff; --syntax-control:#f0b8ff; --syntax-number:#c1e6ad;
-  --syntax-boolean:#ffca9d; --syntax-property:#a9d8e8; --syntax-punctuation:#c7c1d1; --syntax-bracket:#d6c6ff;
+  --syntax-keyword:#9bbce7; --syntax-control:#d3a6d7; --syntax-number:#b4d2a4;
   --syntax-error:#ef7777; --syntax-bracket-1:#e4c879; --syntax-bracket-2:#d5a0d4; --syntax-bracket-3:#82bce8;
 }
-:root[data-theme-mode="light"] {
+:root[data-theme="light"] {
   --syntax-comment:#65804f; --syntax-string:#a65332; --syntax-function:#856313;
   --syntax-identifier:#28617d; --syntax-keyword:#315f9d; --syntax-control:#92518f;
-  --syntax-number:#47743d; --syntax-error:#c62828; --syntax-boolean:#8b4b12;
-  --syntax-property:#28617d; --syntax-punctuation:#49454f; --syntax-bracket:#6750a4;
-  --syntax-bracket-1:#9a6a00;
+  --syntax-number:#47743d; --syntax-error:#c62828; --syntax-bracket-1:#9a6a00;
   --syntax-bracket-2:#93428f; --syntax-bracket-3:#176b9b;
 }
 .comment{color:var(--syntax-comment)} .string{color:var(--syntax-string)}
