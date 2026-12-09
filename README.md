@@ -1,30 +1,54 @@
 # Bytebeat Tiny
 
-**A lightweight, browser-based bytebeat editor and audio player.**
+**Bytebeat creation, right in your browser.**
 
-Bytebeat Tiny lets you write bytebeat expressions, hear them immediately, inspect the generated signal, and export your work as WAV audio. It runs in the browser and is built with native HTML, CSS, and JavaScript ES modules — there is no build step or package installation required.
+Bytebeat Tiny is a **lightweight web-based bytebeat studio** for writing, playing, visualizing, and exporting algorithmic audio. It combines a focused code editor with a clean **Material Design 3 (MD3)-inspired interface** — no installation, build system, or heavyweight framework required.
+
+> **BYTEBEAT · MD3 · WEB · EXPORT · LIGHTWEIGHT**
+
+## Why Bytebeat Tiny?
+
+- **Bytebeat first** — write expressions and hear them immediately.
+- **Material Design 3** — a consistent, responsive interface with light and dark themes.
+- **Web-native** — runs in a modern browser using HTML, CSS, JavaScript modules, and Web Audio.
+- **Export built in** — render a selected sample range and save it as a WAV file.
+- **Lightweight by design** — no bundler, no application framework, no npm install, and no build step.
 
 ## Features
 
-- **Live expression editor** powered by CodeMirror 6, with JavaScript syntax highlighting and editing history.
-- **Multiple bytebeat formats:** Bytebeat, Signbeat, Floatbeat, and Funcbeat.
-- **Expression notations:** regular JavaScript infix expressions, Reverse Polish Notation (postfix), and Polish Notation (prefix).
-- **Playback controls:** play, pause, stop, rewind, reverse playback, speed adjustment, sample-position editing, seeking, and volume control.
-- **Signal visualizers:** waveform and frequency spectrum views, with an adjustable visualization buffer.
-- **WAV export:** render a selected sample range in a background Web Worker and download it as a WAV file.
-- **Shareable URLs:** the current source can be encoded into the URL hash and shared with someone else.
-- **Light and dark themes:** follows the system preference by default and remembers your selection.
-- **Code download:** save the current expression as a local text file.
+### Create bytebeat
+
+- Live JavaScript expression editor powered by CodeMirror 6.
+- Bytebeat, Signbeat, Floatbeat, and Funcbeat output types.
+- Infix, postfix (RPN), and prefix expression notations.
+- Configurable sample rate through source directives.
+- Syntax highlighting, editing history, and compiler diagnostics.
+
+### Play and explore
+
+- Play, pause, stop, rewind, and reverse playback.
+- Playback speed control and sample-accurate position seeking.
+- Adjustable volume.
+- Waveform and frequency spectrum visualizers.
+- Keep the last successfully compiled expression playing when a new edit contains an error.
+
+### Export and share
+
+- Render a selected sample range to WAV in a background Web Worker.
+- Download the current source code.
+- Share an expression through a URL with the source encoded in its hash.
+
+### Make it yours
+
+- Light and dark themes.
+- Uses the operating-system theme preference by default.
+- Remembers the selected theme.
 
 ## Getting started
 
-### Try it online
-
-Open the project's GitHub Pages deployment if one is configured for this repository. Otherwise, run it locally using the instructions below.
-
 ### Run locally
 
-You do not need Node.js, npm, or a build tool. You only need Python 3 (or another static HTTP server).
+Bytebeat Tiny does not require Node.js, npm, or a build tool. You only need Python 3 or another static HTTP server.
 
 1. Clone the repository:
 
@@ -33,69 +57,69 @@ You do not need Node.js, npm, or a build tool. You only need Python 3 (or anothe
    cd bytebeattiny
    ```
 
-2. Start a local HTTP server:
+2. Start a local server:
 
    ```bash
    python -m http.server 8000
    ```
 
-   On some systems, the command may be `python3 -m http.server 8000`.
+   If your system uses `python3`, run `python3 -m http.server 8000` instead.
 
 3. Open **http://localhost:8000** in a modern browser.
 
-> **Important:** Do not open `index.html` directly using a `file://` URL. JavaScript ES modules and module workers require the project to be served over HTTP(S).
+**Important:** Do not open `index.html` directly through a `file://` URL. JavaScript ES modules and module workers need an HTTP(S) origin.
 
-The editor's CodeMirror modules and the Material web styles are loaded from CDNs, so an internet connection is required for those external resources.
+The CodeMirror modules and Material Web resources are loaded from CDNs, so an internet connection is required for those dependencies.
 
-## How to use
+## Using the editor
 
-1. Open Bytebeat Tiny in your browser.
-2. Enter a bytebeat expression in the editor. The default format is a standard JavaScript bytebeat expression using the variable `t`.
-3. Press **Play** to listen. Changes are compiled as you edit; if a new expression is invalid, the last successfully loaded expression is kept playing.
-4. Use the playback controls to pause, stop, rewind, reverse playback, change playback speed, or move to a particular sample.
-5. Choose **Waveform** or **Spectrum** in the visualizer selector to inspect the signal. Choose **Off** to disable visualization.
+1. Type a bytebeat expression into the editor. By default, the project uses a JavaScript expression with the variable `t`.
+2. Press **Play** to start audio.
+3. Edit the expression while it plays. If an edit fails to compile, the last successful expression remains active.
+4. Use the playback controls to pause, stop, rewind, reverse, change speed, or seek to a sample position.
+5. Select **Waveform** or **Spectrum** to inspect the generated signal. Select **Off** to disable the visualizer.
 6. Adjust the volume with the volume slider.
-7. Select **Export** to render a sample range and save it as a WAV file.
-8. Use **Download** to save the source expression, or copy the page URL to share the current code.
+7. Open **Export**, choose the sample range and speed, then render and download a WAV file.
+8. Download the source or share the page URL to pass your expression to someone else.
 
-### The time variable
+### A first bytebeat
 
-In regular Bytebeat and Floatbeat expressions, `t` represents the current sample index. The expression is evaluated for successive values of `t`.
+The variable `t` represents the current sample index in regular Bytebeat expressions.
 
-For example:
+Try this expression:
 
 ```js
 (t * 5 & (t >> 7)) | (t >> 3)
 ```
 
-This is a simple bytebeat expression. Try changing the constants and operators to explore different rhythms and timbres.
+Change the constants and operators to experiment with different patterns and timbres.
 
-## Source directives
+## Bytebeat directives
 
-You can place an optional Bytebeat directive at the beginning of the editor content. Directives use a preserved block comment starting with `/*!` and ending with `*/`.
+An optional directive can be placed at the beginning of the source. It uses a special block comment beginning with `/*!` and ending with `*/`.
 
-The directive controls the sample rate, output type, and expression notation. Without a directive, the defaults are:
+The directive configures the sample rate, output type, and notation. Defaults:
 
 | Setting | Default |
 | --- | --- |
 | Sample rate | `8000` Hz |
-| Type | `bytebeat` |
+| Output type | `bytebeat` |
 | Notation | `infix` |
 
-### Compact syntax
+### Compact form
 
-The compact form accepts a sample rate, type, and notation as whitespace- or comma-separated tokens:
+Values can be provided as whitespace- or comma-separated tokens:
 
 ```js
 /*! 8k bytebeat infix */
 (t * 5 & (t >> 7)) | (t >> 3)
 ```
 
-The sample rate can be written as a number in Hz (for example, `8000`), a decimal number, or a value with a `k` suffix (for example, `8k` or `44.1k`).
+Sample rates may be specified in Hz (such as `8000`) or with a `k` suffix (such as `8k` or `44.1k`).
 
-### Object syntax
+### Object form
 
-The object form uses the keys `sampleRate`, `type`, and `notation`:
+The object form uses `sampleRate`, `type`, and `notation`:
 
 ```js
 /*!
@@ -108,20 +132,25 @@ The object form uses the keys `sampleRate`, `type`, and `notation`:
 Math.sin(t * 0.05) * 0.5
 ```
 
-The object directive accepts JSON-like key/value syntax. The sample-rate value may be a number or a supported string such as `"44.1k"`.
+The directive accepts JSON-like key/value syntax. The sample-rate value can be a number or a supported string such as `"44.1k"`.
 
-### Supported output types
+### Output types
 
 | Type | Description |
 | --- | --- |
-| `bytebeat` | Unsigned 8-bit-style bytebeat output, normalized to the audio range. |
+| `bytebeat` | Unsigned 8-bit-style output, normalized to the audio range. |
 | `signbeat` | Signed bytebeat-style output. |
-| `floatbeat` | Floating-point output, clamped to the range `-1` to `1`. |
-| `funcbeat` | A JavaScript expression that returns a function. The function receives time in seconds and the selected sample rate. |
+| `floatbeat` | Floating-point output clamped to `-1` through `1`. |
+| `funcbeat` | An expression that returns a function receiving time in seconds and the selected sample rate. |
 
-Aliases are also supported in directives: `bb`, `byte`, and `unsigned` for Bytebeat; `fb` and `float` for Floatbeat; `sb`, `sign`, and `signed` for Signbeat; `fun`, `func`, and `function` for Funcbeat.
+Supported aliases:
 
-### Supported notations
+- Bytebeat: `bb`, `byte`, `unsigned`
+- Signbeat: `sb`, `sign`, `signed`
+- Floatbeat: `fb`, `float`
+- Funcbeat: `fun`, `func`, `function`
+
+### Expression notations
 
 | Notation | Meaning | Example |
 | --- | --- | --- |
@@ -129,15 +158,25 @@ Aliases are also supported in directives: `bb`, `byte`, and `unsigned` for Byteb
 | `postfix` | Reverse Polish Notation (RPN) | `t 5 * 255 &` |
 | `prefix` | Polish Notation | `& * t 5 255` |
 
-Notation aliases include `js` / `ifx`, `rpn` / `pox` / `post`, and `prx` / `pre`.
+Notation aliases: `js` / `ifx` for infix, `rpn` / `pox` / `post` for postfix, and `prx` / `pre` for prefix.
 
-Funcbeat currently supports infix notation only.
+**Funcbeat currently supports infix notation only.**
 
 ## Sharing and privacy
 
-The current source code is encoded into the page URL's hash (the part after `#code=`). This allows a project to be shared through a link without sending the expression to an application backend.
+The current source is encoded in the URL hash (the part after `#code=`). This makes expressions shareable without sending their source to an application backend.
 
-Anyone with the complete link can read the encoded source. Avoid putting secrets, personal information, or other sensitive content into expressions or share URLs.
+Anyone who has the full link can decode and read the source. Do not include passwords, secrets, or personal information in expressions or share URLs.
+
+## Built with
+
+| Technology | Purpose |
+| --- | --- |
+| HTML, CSS, JavaScript ES modules | Lightweight web application |
+| Web Audio API and AudioWorklet | Real-time audio playback |
+| Web Workers | Background WAV rendering |
+| CodeMirror 6 | Source code editor |
+| Material Design 3 principles | Interface and theming |
 
 ## Project structure
 
@@ -147,7 +186,7 @@ Anyone with the complete link can read the encoded source. Avoid putting secrets
 ├── bbt.js                     # Bytebeat parser, player, and offline renderer
 ├── ARCHITECTURE.md            # Architecture and development notes
 ├── css/
-│   ├── style.css              # Main layout, components, and theme tokens
+│   ├── style.css              # Layout, components, and theme tokens
 │   ├── editor.css             # Editor layout
 │   └── syntax.css             # Syntax color styles
 └── js/
@@ -161,32 +200,24 @@ Anyone with the complete link can read the encoded source. Avoid putting secrets
     └── app/                   # Theme and share-state handling
 ```
 
-For a deeper explanation of the modules and runtime flow, see [ARCHITECTURE.md](ARCHITECTURE.md).
+See [ARCHITECTURE.md](ARCHITECTURE.md) for a deeper explanation of the modules and runtime flow.
 
 ## Development
 
-Bytebeat Tiny is intentionally kept simple: native browser modules, no bundler, and no package manager workflow.
+The project intentionally uses native browser technologies rather than a bundler or application framework.
 
-When modifying the project:
+When contributing:
 
-- Serve it through a local HTTP server.
-- Keep parsing and audio-rendering logic in `bbt.js`; UI modules should coordinate those features rather than reimplement them.
-- Preserve the DOM element IDs used by the UI controllers, or update the corresponding controllers alongside the markup.
+- Run the project through a local HTTP server.
+- Keep parsing and audio-rendering logic in `bbt.js`; UI modules should coordinate those features rather than duplicate them.
+- Preserve DOM element IDs used by UI controllers, or update the relevant controllers alongside the markup.
 - Test playback, reverse playback, seeking, share URLs, both visualizers, theme persistence, source download, and WAV export after relevant changes.
-
-## Technology
-
-- HTML5, CSS, and native JavaScript ES modules
-- Web Audio API and AudioWorklet for real-time audio
-- Web Workers for WAV rendering/export
-- CodeMirror 6 for the source editor
-- Material Design 3-inspired interface and theming
 
 ## AI-assisted development transparency
 
-AI tools were used during the development of this project. **OpenAI Codex and ChatGPT** assisted with parts of implementation, debugging, code review, refactoring, and documentation.
+AI tools were used during this project's development. **OpenAI Codex and ChatGPT** assisted with parts of implementation, debugging, code review, refactoring, and documentation.
 
-AI assistance is disclosed here for transparency. It does not replace human responsibility: project decisions, integration, and final acceptance remain with the project maintainer. As with any software, users and contributors should review changes and test the behavior that matters to them.
+This is disclosed for transparency. AI assistance does not replace human responsibility: project decisions, integration, and final acceptance remain with the project maintainer. Contributors and users should review changes and test behavior relevant to their use.
 
 ## License
 
