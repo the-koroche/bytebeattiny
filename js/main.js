@@ -13,6 +13,14 @@ initializeTheme();
 setupUI(codeEditor);
 
 let shareTimer = 0;
+try {
+  const sharedCode = readSharedCode();
+  if (sharedCode !== null) codeEditor.value = sharedCode;
+} catch (error) {
+  statusElement.textContent = `Unable to load shared code: ${error.message}`;
+  statusElement.classList.add("is-error");
+}
+
 function compileSource(source) {
   return loadCode(source, statusElement).then(result => {
     codeEditor.setError(!result.success);
@@ -26,14 +34,7 @@ codeEditor.onChange(source => {
   shareTimer = window.setTimeout(() => writeSharedCode(source), 120);
 });
 
-try {
-  const sharedCode = readSharedCode();
-  if (sharedCode !== null) codeEditor.value = sharedCode;
-  compileSource(codeEditor.value);
-} catch (error) {
-  statusElement.textContent = `Unable to load shared code: ${error.message}`;
-  statusElement.classList.add("is-error");
-}
+compileSource(codeEditor.value);
 
 const canvas = document.querySelector("#visualizer");
 const resizeCanvas = () => {
