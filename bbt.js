@@ -505,6 +505,7 @@ class BytebeatProcessor extends AudioWorkletProcessor {
         this.lastLeft = 0;
         this.lastRight = 0;
         this.lastIsStereo = false;
+        this.runtimeErrorReported = false;
 
         this.samplesSinceLastUpdate = 0;
         this.updateIntervalSamples = 512;
@@ -534,6 +535,7 @@ class BytebeatProcessor extends AudioWorkletProcessor {
 
     #loadExpression({ expression, bbtType, sampleRate, ctxSampleRate }) {
         try {
+            this.runtimeErrorReported = false;
             this.bbtType = bbtType || 'bytebeat';
             this.targetSampleRate = sampleRate || 8000;
             this.contextSampleRate = ctxSampleRate || 44100;
@@ -546,8 +548,12 @@ class BytebeatProcessor extends AudioWorkletProcessor {
             } else {
                 this.renderFn = new Function('t', \`with(Math){ return \${expression}; }\`);
             }
-        } catch {
+        } catch (error) {
             this.renderFn = null;
+            this.port.postMessage({
+                type: 'expression-error',
+                message: error?.message || 'Unable to compile expression in AudioWorklet'
+            });
         }
     }
 
@@ -724,6 +730,10 @@ class BytebeatPlayer {
                 }
 
                 this.onTimeUpdate?.(this._t);
+            } else if (data.type === 'expression-error') {
+                this.eventbus.dispatchEvent(new CustomEvent('expression-error', {
+                    detail: { message: data.message || 'Expression evaluation failed' }
+                }));
             }
         };
 
@@ -744,6 +754,11 @@ class BytebeatPlayer {
      * @returns {{success: boolean, parsed?: ParsedBytebeat, error?: string}} Operation status details.
      */
     load(source) {
+        const directiveMatch = String(source).match(BytebeatParser.#bbtDirectiveBlockRegex);
+        const directiveLine = directiveMatch
+            ? String(source).slice(0, directiveMatch.index).split("\n").length
+            : null;
+
         try {
             const parsed = BytebeatParser.parse(source);
 
@@ -766,7 +781,12 @@ class BytebeatPlayer {
             return { success: true, parsed };
         } catch (err) {
             console.warn("[BBT] Failed to parse. ", err.message);
-            return { success: false, error: err.message };
+            // Parser and directive errors originate in the /*! ... */ header.
+            return {
+                success: false,
+                error: err.message,
+                line: directiveLine
+            };
         }
     }
 
