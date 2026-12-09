@@ -1,26 +1,23 @@
 import { BytebeatPlayer } from "../bbt.js";
 
 export const player = new BytebeatPlayer();
-let isInitialized = false;
+let initialized = false;
 
 export async function ensurePlayer(onTimeUpdateCallback) {
-    if (!isInitialized) {
-        await player.init();
-        if (onTimeUpdateCallback) {
-            player.onTimeUpdate = onTimeUpdateCallback;
-        }
-        isInitialized = true;
-    }
-    return player;
+  if (!initialized) {
+    await player.init();
+    initialized = true;
+  }
+  if (onTimeUpdateCallback) player.onTimeUpdate = onTimeUpdateCallback;
+  return player;
 }
 
-export async function loadCode(source, errorElement) {
-    await ensurePlayer();
-    const result = player.load(source);
-    if (!result.success) {
-        errorElement.style.display = "block";
-        errorElement.innerHTML = result.error;
-    } else {
-        errorElement.style.display = "none";
-    }
+export async function loadCode(source, statusElement) {
+  await ensurePlayer();
+  const result = player.load(source);
+  if (statusElement) {
+    statusElement.textContent = result.success ? "Expression compiled" : result.error;
+    statusElement.classList.toggle("is-error", !result.success);
+  }
+  return result;
 }

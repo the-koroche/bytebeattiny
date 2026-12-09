@@ -1,24 +1,52 @@
 import { CodeEditor } from "./editor/editor.js";
 import { setupUI } from "./ui.js";
 import { loadCode } from "./player-manager.js";
-import "./visualizer-manager.js"
+import { initializeTheme } from "./app/theme.js";
+import { readSharedCode, writeSharedCode } from "./app/share-state.js";
+import { resizeVisualizerCanvas } from "./visualizer-manager.js";
 
-const codeEditorContainer = document.querySelector('#code-editor');
-const errorText = document.querySelector("#error-text");
-const codeEditor = new CodeEditor(codeEditorContainer);
+const editorContainer = document.querySelector("#code-editor");
+const statusElement = document.querySelector("#error-text");
+const codeEditor = new CodeEditor(editorContainer);
 
+initializeTheme();
 setupUI(codeEditor);
 
-codeEditor.textarea.addEventListener('input', () => {
-    const source = codeEditor.textarea.value;
-    loadCode(source, errorText);
-    const encoded = btoa(encodeURIComponent(source));
-    location.hash = "code=" + encoded;
+let shareTimer = 0;
+codeEditor.textarea.addEventListener("input", () => {
+  const source = codeEditor.value;
+  loadCode(source, statusElement);
+  window.clearTimeout(shareTimer);
+  shareTimer = window.setTimeout(() => writeSharedCode(source), 120);
 });
 
-const hash = location.hash;
-if (hash.startsWith("#code=")) {
-    const encoded = hash.slice(6);
-    const source = decodeURIComponent(atob(encoded));
-    codeEditor.value = source;
+try {
+  const sharedCode = readSharedCode();
+  if (sharedCode !== null) {
+    codeEditor.value = sharedCode;
+    loadCode(sharedCode, statusElement);
+  } else {
+    loadCode(codeEditor.value, statusElement);
+  }
+} catch (error) {
+  statusElement.textContent = `Unable to load shared code: ${error.message}`;
+  statusElement.classList.add("is-error");
 }
+
+const canvas = document.querySelector("#visualizer");
+const resizeCanvas = () => {
+  const ratio = Math.min(window.devicePixelRatio || 1, 2);
+  const width = Math.max(1, Math.floor(canvas.clientWidth * ratio));
+  const height = Math.max(1, Math.floor(canvas.clientHeight * ratio));
+  if (canvas.width !== width || canvas.height !== height) {
+    canvas.width = width;
+    canvas.height = height;
+    resizeVisualizerCanvas();
+  }
+};
+if ("ResizeObserver" in window) {
+  new ResizeObserver(resizeCanvas).observe(canvas.parentElement);
+} else {
+  window.addEventListener("resize", resizeCanvas, { passive: true });
+}
+resizeCanvas();

@@ -1,117 +1,125 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="en" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bytebeat Tiny</title>
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/editor.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#131318">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Bytebeat Tiny — a browser-based bytebeat editor and player.">
+  <title>Bytebeat Tiny</title>
+  <link rel="icon" href="favicon.ico">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/editor.css">
 </head>
 <body>
-    <main class="app-layout">
-        <section class="visualizer-container" id="visualizer-container">
-            <canvas id="visualizer"></canvas>
-        </section>
+  <div class="app-shell">
+    <header class="top-app-bar">
+      <a class="brand" href="./" aria-label="Bytebeat Tiny home">
+        <span class="brand-mark" aria-hidden="true">∿</span>
+        <span class="brand-copy"><strong>Bytebeat Tiny</strong><small>Live expression studio</small></span>
+      </a>
+      <div class="top-actions">
+        <span class="connection-indicator"><span class="status-dot"></span> Ready</span>
+        <button class="icon-button" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch theme">
+          <span class="theme-icon" aria-hidden="true">☼</span>
+        </button>
+      </div>
+    </header>
 
-        <section class="editor-container" id="editor-container">
-            <header class="toolbar">
-                <fieldset class="toolbar-group" aria-label="Time controls">
-                    <label for="t-value" class="field-label">t</label>
-                    <input type="number" id="t-value" value="0" readonly>
-                </fieldset>
-
-                <fieldset class="toolbar-group" aria-label="Playback controls">
-                    <button id="stop-button" title="Stop"></button>
-                    <button id="rewind-button" title="Rewind"></button>
-                    <button id="reverse-button" title="Reverse"></button>
-                    <button id="pause-button" title="Pause"></button>
-                    <button id="play-button" title="Play"></button>
-                </fieldset>
-
-                <fieldset class="toolbar-group" aria-label="Volume controls">
-                    <label for="volume-range" class="field-label">Volume:</label>
-                    <input type="range" id="volume-range" min="0" max="150" value="75">
-                    <output id="volume-value">75%</output>
-                </fieldset>
-
-                <fieldset class="toolbar-group" aria-label="Visualizer settings">
-                    <select id="visualizer-type">
-                        <option value="none">None</option>
-                        <option value="fft">FFT</option>
-                        <option value="waveform" selected>Waveform</option>
-                    </select>
-                    <button id="visualizer-less" title="Decrease buffer"></button>
-                    <span id="visualizer-buffer-size">?</span>
-                    <button id="visualizer-more" title="Increase buffer"></button>
-                </fieldset>
-
-                <span id="error-text" class="error-message" style="display: none;"></span>
-
-                <fieldset class="toolbar-group toolbar-group--right" aria-label="Export controls">
-                    <button id="download-code-button" title="Download code"></button>
-                    <button id="export-sound-button" title="Export sound"></button>
-                </fieldset>
-            </header>
-
-            <div class="code-editor" id="code-editor">
-                <div class="gutter"></div>
-                <div class="code-wrapper">
-                    <pre><code id="code-highlight"></code></pre>
-                    <textarea
-                        id="code-input"
-                        spellcheck="false"
-                        autocorrect="off"
-                        autocapitalize="off"
-                        autocomplete="off">
-                    </textarea>
-                </div>
-            </div>
-        </section>
-
-        <div class="dialog-overlay" id="export-sound-overlay" style="display: none;">
-            <dialog class="dialog-window" id="export-sound-window" open>
-                <form method="dialog" class="dialog-form">
-                    <h3>Export Audio</h3>
-
-                    <div class="form-row">
-                        <label for="export-speed" class="field-label">Speed:</label>
-                        <input type="number" id="export-speed" value="1" step="any">
-                    </div>
-
-                    <div class="form-row form-row--range">
-                        <div class="form-field">
-                            <label for="export-range-start" class="field-label">Start t:</label>
-                            <input type="number" id="export-range-start" value="0">
-                        </div>
-                        <div class="form-field">
-                            <label for="export-range-end" class="field-label">End t:</label>
-                            <input type="number" id="export-range-end" value="80000">
-                        </div>
-                    </div>
-
-                    <div class="export-progress">
-                        <progress class="progress-bar" id="export-progress-bar" value="0" max="100"></progress>
-                        <span class="progress-value" id="export-progress-value">0%</span>
-                    </div>
-
-                    <footer class="dialog-actions">
-                        <button type="button" id="export-cancel">Cancel</button>
-                        <button type="submit" id="export-sound" class="button--primary">Export</button>
-                    </footer>
-                </form>
-            </dialog>
+    <main class="workspace">
+      <section class="editor-card surface-card" aria-labelledby="editor-heading">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">WORKSPACE</p>
+            <h1 id="editor-heading">Expression editor</h1>
+          </div>
+          <div class="editor-actions">
+            <span class="language-chip">JavaScript · Bytebeat</span>
+            <button id="download-code-button" class="tonal-button" type="button"><span aria-hidden="true">↓</span> Download</button>
+          </div>
         </div>
+
+        <div class="code-editor" id="code-editor">
+          <div class="gutter" aria-hidden="true"></div>
+          <div class="code-wrapper">
+            <pre aria-hidden="true"><code id="code-highlight"></code></pre>
+            <textarea id="code-input" aria-label="Bytebeat source code" spellcheck="false"
+              autocorrect="off" autocapitalize="off" autocomplete="off"></textarea>
+          </div>
+        </div>
+
+        <div class="editor-footer">
+          <span class="editor-hint">Ctrl / ⌘ + Z to undo <span aria-hidden="true">·</span> Tab to indent</span>
+          <span id="error-text" class="status-message" role="status" aria-live="polite">Ready to play</span>
+        </div>
+      </section>
+
+      <aside class="visualizer-card surface-card" aria-labelledby="visualizer-heading">
+        <div class="section-heading compact-heading">
+          <div><p class="eyebrow">SIGNAL</p><h2 id="visualizer-heading">Visualizer</h2></div>
+          <div class="visualizer-settings">
+            <label class="sr-only" for="visualizer-type">Visualizer type</label>
+            <select id="visualizer-type" class="outlined-select">
+              <option value="waveform" selected>Waveform</option>
+              <option value="fft">Spectrum</option>
+              <option value="none">Off</option>
+            </select>
+          </div>
+        </div>
+        <div class="visualizer-stage"><canvas id="visualizer" aria-label="Audio waveform visualization"></canvas></div>
+        <div class="visualizer-footer">
+          <span class="muted-label">Buffer</span>
+          <div class="stepper">
+            <button id="visualizer-less" class="small-icon-button" type="button" title="Decrease buffer" aria-label="Decrease buffer">−</button>
+            <output id="visualizer-buffer-size">2¹³</output>
+            <button id="visualizer-more" class="small-icon-button" type="button" title="Increase buffer" aria-label="Increase buffer">+</button>
+          </div>
+        </div>
+      </aside>
+
+      <section class="transport-card surface-card" aria-label="Playback controls">
+        <div class="transport-main">
+          <div class="transport-buttons" role="group" aria-label="Playback">
+            <button id="stop-button" class="round-icon-button" type="button" title="Stop" aria-label="Stop">■</button>
+            <button id="rewind-button" class="round-icon-button" type="button" title="Rewind to start" aria-label="Rewind">↶</button>
+            <button id="reverse-button" class="round-icon-button" type="button" title="Reverse playback" aria-label="Reverse">◀</button>
+            <button id="pause-button" class="round-icon-button" type="button" title="Pause" aria-label="Pause">Ⅱ</button>
+            <button id="play-button" class="play-button" type="button" title="Play" aria-label="Play">▶</button>
+          </div>
+          <div class="time-control">
+            <label for="t-value">Sample position</label>
+            <div class="time-input-wrap"><span>t</span><input id="t-value" type="number" value="0" aria-label="Sample position"></div>
+          </div>
+        </div>
+        <div class="transport-secondary">
+          <div class="volume-control">
+            <label for="volume-range">Volume</label>
+            <input id="volume-range" type="range" min="0" max="150" value="75">
+            <output id="volume-value" for="volume-range">75%</output>
+          </div>
+          <button id="export-sound-button" class="filled-button" type="button"><span aria-hidden="true">⇧</span> Export WAV</button>
+        </div>
+      </section>
     </main>
 
-    <script>
-        const canvas = document.querySelector("#visualizer");
-        function resize() {
-            canvas.width = canvas.clientWidth * devicePixelRatio;
-            canvas.height = canvas.clientHeight * devicePixelRatio;
-        }
-        window.addEventListener("resize", resize);
-        resize();
-    </script>
-    <script type="module" src="./js/main.js"></script>
+    <footer class="app-footer"><span>Bytebeat Tiny</span><span>Runs locally in your browser</span></footer>
+  </div>
+
+  <div class="dialog-overlay" id="export-sound-overlay" hidden>
+    <dialog class="dialog-window" id="export-sound-window" open aria-labelledby="export-heading">
+      <form method="dialog" class="dialog-form">
+        <div class="dialog-heading"><p class="eyebrow">RENDER</p><h2 id="export-heading">Export audio</h2><p class="dialog-description">Render the selected time range to a WAV file.</p></div>
+        <div class="form-row"><label for="export-speed">Playback speed</label><input type="number" id="export-speed" value="1" step="any"></div>
+        <div class="form-row form-row--range">
+          <div class="form-field"><label for="export-range-start">Start t</label><input type="number" id="export-range-start" value="0"></div>
+          <div class="form-field"><label for="export-range-end">End t</label><input type="number" id="export-range-end" value="80000"></div>
+        </div>
+        <div class="export-progress"><progress class="progress-bar" id="export-progress-bar" value="0" max="100"></progress><output class="progress-value" id="export-progress-value">0%</output></div>
+        <div class="dialog-actions"><button type="button" id="export-cancel" class="text-button">Cancel</button><button type="submit" id="export-sound" class="filled-button">Export WAV</button></div>
+      </form>
+    </dialog>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
 </body>
 </html>
