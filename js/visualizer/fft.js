@@ -3,7 +3,7 @@ import { Visualizer } from "./visualizer.js";
 export class FFTVisualizer extends Visualizer {
     #freqData = null;
     #useLogScale = true;
-    #minFreq = 20;
+    #minFreq = 20;\n    #blurRadius = 2;\n    #blurKernel = new Float32Array([1, 4, 6, 4, 1]);\n    #pixelAmplitudes = null;
 
     constructor(canvas, player, options = {}) {
         super(canvas, player);
