@@ -141,3 +141,76 @@ button:disabled { opacity: .38; cursor: not-allowed !important; }
   .app-footer { padding:0 16px 14px; }
 }
 @media (prefers-reduced-motion: reduce) { *,*::before,*::after { scroll-behavior:auto !important; transition-duration:.01ms !important; animation-duration:.01ms !important; } }
+
+
+/* Adaptive desktop workspace and centered export dialog */
+@media (min-width: 761px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1.55fr) minmax(280px, 0.85fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    min-height: 0;
+  }
+
+  .editor-card {
+    grid-column: 1;
+    grid-row: 1;
+    min-height: 0;
+  }
+
+  .visualizer-card {
+    grid-column: 2;
+    grid-row: 1;
+    min-height: 0;
+  }
+
+  .transport-card {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+.workspace {
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+.editor-card,
+.visualizer-card {
+  min-height: 0;
+}
+
+.visualizer-stage {
+  min-height: 0;
+}
+
+.dialog-window {
+  position: relative;
+  inset: auto;
+  display: block;
+  place-self: center;
+  margin: 0;
+  max-height: min(90vh, 90svh);
+}
+
+@media (max-width: 760px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(360px, auto) 260px auto;
+  }
+
+  .editor-card {
+    grid-column: 1;
+    grid-row: 1;
+    min-height: 360px;
+  }
+
+  .visualizer-card {
+    grid-column: 1;
+    grid-row: 2;
+    min-height: 260px;
+  }
+
+  .transport-card {
+    grid-column: 1;
+    grid-row: 3;
+  }
+}
