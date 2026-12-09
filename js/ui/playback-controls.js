@@ -2,7 +2,9 @@ import { player, ensurePlayer, loadCode } from "../player-manager.js";
 import { getVisualizer } from "../visualizer-manager.js";
 
 export function setupPlaybackControls(codeEditor) {
-  const sampleIndexInput = document.querySelector("#t-value");
+  const sampleInput = document.querySelector("#sample-index");
+  const elapsedOutput = document.querySelector("#elapsed-time");
+  const seekbar = document.querySelector("#seekbar");
   const errorText = document.querySelector("#error-text");
   const buttonStop = document.querySelector("#stop-button");
   const buttonRewind = document.querySelector("#rewind-button");
@@ -12,14 +14,31 @@ export function setupPlaybackControls(codeEditor) {
   const volumeRange = document.querySelector("#volume-range");
   const volumeValue = document.querySelector("#volume-value");
 
-  let editingTime = false;
+  let editingSample = false;
   let previousSpeed = 0;
+  let draggingSeekbar = false;
 
-  // Audio is initialized lazily from a playback-button gesture so browsers
-  // do not leave the app waiting on autoplay-blocked AudioContext.resume().
-  player.onTimeUpdate = newT => {
-    if (!editingTime && sampleIndexInput) sampleIndexInput.value = String(newT);
-  };
+  function formatTime(sample) {
+    const seconds = Math.abs(sample) / Math.max(1, player.sampleRate || 8000);
+    const minutes = Math.floor(seconds / 60);
+    const remainder = (seconds % 60).toFixed(3).padStart(6, "0");
+    return `${sample < 0 ? "−" : ""}${String(minutes).padStart(2, "0")}:${remainder}`;
+  }
+
+  function updatePosition(sample = player.t) {
+    if (!editingSample && sampleInput) sampleInput.value = String(Math.trunc(sample));
+    if (elapsedOutput) elapsedOutput.textContent = formatTime(sample);
+    if (seekbar && !draggingSeekbar) {
+      const current = Math.max(0, Math.trunc(sample));
+      const max = Math.max(1, current);
+      seekbar.max = String(max);
+      seekbar.value = String(current);
+      seekbar.disabled = current === 0;
+      seekbar.style.setProperty("--seek-progress", `${(current / max) * 100}%`);
+    }
+  }
+
+  player.onTimeUpdate = updatePosition;
 
   function setStatus(message, isError = false) {
     if (!errorText) return;
@@ -44,38 +63,82 @@ export function setupPlaybackControls(codeEditor) {
     player.speed = nextSpeed;
     updateSpeedButtons(nextSpeed);
     const result = await loadCode(codeEditor.value, errorText);
-    if (result?.success) setStatus(nextSpeed === 0 ? "Playback paused" : `Playing at ${Math.abs(nextSpeed)}×`);
+    codeEditor.setError(!result.success);
+    if (result.success) setStatus(nextSpeed === 0 ? "Playback paused" : `Playing at ${Math.abs(nextSpeed)}×`);
   }
 
   buttonPlay?.addEventListener("click", () => setPlaybackSpeed(player.speed <= 0 ? 1 : player.speed * 2).catch(e => setStatus(e.message, true)));
   buttonPause?.addEventListener("click", () => setPlaybackSpeed(0).catch(e => setStatus(e.message, true)));
   buttonReverse?.addEventListener("click", () => setPlaybackSpeed(player.speed >= 0 ? -1 : player.speed * 2).catch(e => setStatus(e.message, true)));
   buttonStop?.addEventListener("click", async () => {
-    await ensurePlayer(); player.stop(); await setPlaybackSpeed(0);
-    getVisualizer()?.clear?.(); if (sampleIndexInput) sampleIndexInput.value = "0";
+    await ensurePlayer();
+    player.stop();
+    await setPlaybackSpeed(0);
+    getVisualizer()?.clear?.();
+    updatePosition(0);
     setStatus("Playback stopped");
   });
   buttonRewind?.addEventListener("click", async () => {
-    await ensurePlayer(); player.t = 0; getVisualizer()?.clear?.();
-    if (sampleIndexInput) sampleIndexInput.value = "0";
+    await ensurePlayer();
+    player.t = 0;
+    getVisualizer()?.clear?.();
+    updatePosition(0);
     setStatus("Returned to start");
   });
 
-  sampleIndexInput?.addEventListener("focus", async () => {
-    await ensurePlayer(); editingTime = true; previousSpeed = player.speed; player.speed = 0;
-  });
-  function commitSampleIndex() {
-    if (!editingTime) return;
-    const parsed = Number.parseInt(sampleIndexInput.value, 10);
-    player.t = Number.isFinite(parsed) ? Math.max(0, parsed) : player.t;
-    sampleIndexInput.value = String(player.t);
-    editingTime = false; player.speed = previousSpeed;
+  async function pauseForEditing() {
+    if (editingSample) return;
+    await ensurePlayer();
+    editingSample = true;
+    previousSpeed = player.speed;
+    player.speed = 0;
   }
-  sampleIndexInput?.addEventListener("blur", commitSampleIndex);
-  sampleIndexInput?.addEventListener("keydown", event => {
-    if (event.key === "Enter") { event.preventDefault(); commitSampleIndex(); sampleIndexInput.blur(); }
-    if (event.key === "Escape") { sampleIndexInput.value = String(player.t); editingTime = false; player.speed = previousSpeed; sampleIndexInput.blur(); }
+
+  sampleInput?.addEventListener("focus", pauseForEditing);
+  function commitSample() {
+    if (!editingSample) return;
+    const parsed = Number.parseInt(sampleInput.value, 10);
+    if (Number.isFinite(parsed)) player.t = parsed;
+    updatePosition(player.t);
+    editingSample = false;
+    player.speed = previousSpeed;
+  }
+  sampleInput?.addEventListener("blur", commitSample);
+  sampleInput?.addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      commitSample();
+      sampleInput.blur();
+    } else if (event.key === "Escape") {
+      sampleInput.value = String(player.t);
+      editingSample = false;
+      player.speed = previousSpeed;
+      sampleInput.blur();
+    }
   });
+
+  seekbar?.addEventListener("pointerdown", async () => {
+    await ensurePlayer();
+    draggingSeekbar = true;
+    previousSpeed = player.speed;
+    player.speed = 0;
+  });
+  seekbar?.addEventListener("input", () => {
+    const value = Number(seekbar.value);
+    player.t = value;
+    updatePosition(value);
+    seekbar.style.setProperty("--seek-progress", `${(value / Math.max(1, Number(seekbar.max))) * 100}%`);
+  });
+  const finishSeeking = () => {
+    if (!draggingSeekbar) return;
+    draggingSeekbar = false;
+    player.speed = previousSpeed;
+    updatePosition(player.t);
+  };
+  seekbar?.addEventListener("change", finishSeeking);
+  seekbar?.addEventListener("pointerup", finishSeeking);
+  seekbar?.addEventListener("pointercancel", finishSeeking);
+  seekbar?.addEventListener("blur", finishSeeking);
 
   volumeRange?.addEventListener("input", () => {
     const value = Number(volumeRange.value);
@@ -94,4 +157,5 @@ export function setupPlaybackControls(codeEditor) {
   volumeRange.value = "75";
   volumeRange.dispatchEvent(new Event("input"));
   updateSpeedButtons(0);
+  updatePosition(0);
 }
