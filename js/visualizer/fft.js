@@ -55,6 +55,14 @@ export class FFTVisualizer extends Visualizer {
 
         if (width === 0 || height === 0) return;
 
+        const theme = getComputedStyle(canvas);
+        const waveColor = theme.getPropertyValue("--visualizer-wave").trim() || "#ffffff";
+        const fillColor = theme.getPropertyValue("--visualizer-fill").trim() || "rgba(255,255,255,.2)";
+        const rgb = waveColor.match(/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i);
+        if (rgb) this.colors.mono = rgb.slice(1).map(value => Number.parseInt(value, 16));
+        const fill = fillColor.match(/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i);
+        if (fill) this.colors.fill = [...fill.slice(1).map(value => Number.parseInt(value, 16)), 52];
+
         if (this.#freqData?.length !== analyser.frequencyBinCount) {
             this._updateAnalyser();
         }
