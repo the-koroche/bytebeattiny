@@ -43,7 +43,7 @@ player.eventbus.addEventListener("expression-error", event => {
     }
   }
 
-  if (!restored && lastSuccessfulSource === null) {
+  if (!restored) {
     player.pause();
   }
 
