@@ -88,9 +88,11 @@
           <div class="transport-buttons" role="group" aria-label="Playback">
             <button id="stop-button" class="round-icon-button" type="button" title="Stop" aria-label="Stop">■</button>
             <button id="rewind-button" class="round-icon-button" type="button" title="Rewind to start" aria-label="Rewind">↶</button>
-            <button id="reverse-button" class="round-icon-button" type="button" title="Reverse playback" aria-label="Reverse">◀</button>
-            <button id="pause-button" class="round-icon-button" type="button" title="Pause" aria-label="Pause">Ⅱ</button>
-            <button id="play-button" class="play-button" type="button" title="Play" aria-label="Play">▶</button>
+            <div class="transport-mode-pill" role="group" aria-label="Playback direction and speed">
+              <button id="reverse-button" class="transport-mode-button" type="button" title="Reverse playback" aria-label="Reverse" aria-pressed="false"><span class="transport-glyph" aria-hidden="true">◀</span><output class="speed-value"></output></button>
+              <button id="pause-button" class="transport-mode-button" type="button" title="Pause" aria-label="Pause" aria-pressed="true"><span class="transport-glyph" aria-hidden="true">Ⅱ</span></button>
+              <button id="play-button" class="transport-mode-button" type="button" title="Play" aria-label="Play" aria-pressed="false"><span class="transport-glyph" aria-hidden="true">▶</span><output class="speed-value"></output></button>
+            </div>
           </div>
           <div class="time-control">
             <label for="sample-index">Sample</label>
