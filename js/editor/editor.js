@@ -110,7 +110,7 @@ export class CodeEditor {
         editorTheme,
         EditorView.lineWrapping,
         EditorState.tabSize.of(4),
-        keymap.of([...defaultKeymap, ...historyKeymap, foldKeymap[0], indentWithTab]),
+        keymap.of([...defaultKeymap, ...historyKeymap, ...foldKeymap, indentWithTab]),
         EditorView.updateListener.of(update => {
           if (update.docChanged) {
             const value = update.state.doc.toString();
