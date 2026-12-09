@@ -6,7 +6,7 @@ import {
 } from "@codemirror/view";
 import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
 import {
-  bracketMatching, HighlightStyle, foldGutter, foldKeymap,
+  bracketMatching, defaultHighlightStyle, HighlightStyle, foldGutter, foldKeymap,
   indentOnInput, syntaxHighlighting, syntaxTree
 } from "@codemirror/language";
 import { tags } from "@lezer/highlight";
@@ -124,6 +124,7 @@ export class CodeEditor {
         indentOnInput(),
         bracketMatching(),
         javascript(),
+        syntaxHighlighting(defaultHighlightStyle),
         syntaxHighlighting(codeHighlightStyle),
         errorLineField,
         editorTheme,
