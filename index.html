@@ -84,31 +84,29 @@
 
       <section class="transport-card surface-card" aria-label="Playback controls">
         <div class="transport-top">
-        <div class="transport-main">
-          <div class="transport-buttons" role="group" aria-label="Playback">
-            <button id="stop-button" class="round-icon-button" type="button" title="Stop" aria-label="Stop">■</button>
-            <button id="rewind-button" class="round-icon-button" type="button" title="Rewind to start" aria-label="Rewind">↶</button>
-            <div class="transport-mode-pill" role="group" aria-label="Playback direction and speed">
-              <button id="reverse-button" class="transport-mode-button" type="button" title="Reverse playback" aria-label="Reverse" aria-pressed="false"><span class="transport-glyph" aria-hidden="true">◀</span><output class="speed-value"></output></button>
-              <button id="pause-button" class="transport-mode-button" type="button" title="Pause" aria-label="Pause" aria-pressed="true"><span class="transport-glyph" aria-hidden="true">Ⅱ</span></button>
-              <button id="play-button" class="transport-mode-button" type="button" title="Play" aria-label="Play" aria-pressed="false"><span class="transport-glyph" aria-hidden="true">▶</span><output class="speed-value"></output></button>
+          <div class="transport-main">
+            <div class="transport-buttons" role="group" aria-label="Playback">
+              <button id="stop-button" class="round-icon-button" type="button" title="Stop" aria-label="Stop">■</button>
+              <button id="rewind-button" class="round-icon-button" type="button" title="Rewind to start" aria-label="Rewind">↶</button>
+              <div class="transport-mode-pill" role="group" aria-label="Playback direction and speed">
+                <button id="reverse-button" class="transport-mode-button" type="button" title="Reverse playback" aria-label="Reverse" aria-pressed="false"><span class="transport-glyph" aria-hidden="true">◀</span><output class="speed-value"></output></button>
+                <button id="pause-button" class="transport-mode-button" type="button" title="Pause" aria-label="Pause" aria-pressed="true"><span class="transport-glyph" aria-hidden="true">Ⅱ</span></button>
+                <button id="play-button" class="transport-mode-button" type="button" title="Play" aria-label="Play" aria-pressed="false"><span class="transport-glyph transport-glyph--play" aria-hidden="true">▶</span><output class="speed-value"></output></button>
+              </div>
+            </div>
+            <div class="time-control">
+              <label for="sample-index">Sample</label>
+              <div class="time-input-wrap"><input id="sample-index" type="number" value="0" aria-label="Sample index"><output id="elapsed-time" class="elapsed-time">00:00.000</output></div>
             </div>
           </div>
-          <div class="time-control">
-            <label for="sample-index">Sample</label>
-            <div class="time-input-wrap"><input id="sample-index" type="number" value="0" aria-label="Sample index"><output id="elapsed-time" class="elapsed-time">00:00.000</output></div>
-          </div>
-        </div>
-        <div class="transport-secondary">
-          <div class="volume-control">
-            <label for="volume-range">Volume</label>
-            <input id="volume-range" type="range" min="0" max="150" value="75">
-            <output id="volume-value" for="volume-range">75%</output>
-          </div>
-          <button id="export-sound-button" class="filled-button" type="button"><span aria-hidden="true">⇧</span> Export WAV</button>
-        </div>
+          <button id="export-sound-button" class="filled-button transport-export" type="button"><span aria-hidden="true">⇧</span> Export</button>
         </div>
         <div class="seekbar-row"><label for="seekbar">Playback position</label><input id="seekbar" class="wave-seekbar" type="range" min="0" max="1" value="0" step="1" disabled aria-label="Seek through played samples"></div>
+        <div class="volume-control transport-volume">
+          <label for="volume-range">Volume</label>
+          <input id="volume-range" type="range" min="0" max="150" value="75">
+          <output id="volume-value" for="volume-range">75%</output>
+        </div>
       </section>
       </div>
     </main>
@@ -126,7 +124,7 @@
           <div class="form-field"><label for="export-range-end">End sample</label><input type="number" id="export-range-end" value="80000"></div>
         </div>
         <div class="export-progress"><progress class="progress-bar" id="export-progress-bar" value="0" max="100"></progress><output class="progress-value" id="export-progress-value">0%</output></div>
-        <div class="dialog-actions"><button type="button" id="export-cancel" class="text-button">Cancel</button><button type="submit" id="export-sound" class="filled-button">Export WAV</button></div>
+        <div class="dialog-actions"><button type="button" id="export-cancel" class="text-button">Cancel</button><button type="submit" id="export-sound" class="filled-button">Export</button></div>
       </form>
     </dialog>
   </div>
