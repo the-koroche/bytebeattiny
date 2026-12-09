@@ -118,16 +118,27 @@ export class FFTVisualizer extends Visualizer {
             };
 
             const points = [];
+            if (!this.#pixelAmplitudes || this.#pixelAmplitudes.length !== width) {
+                this.#pixelAmplitudes = new Float32Array(width);
+            }
 
             for (let px = 0; px < width; px++) {
                 const normX = px / width; // 0..1
                 const freq = minFreq * Math.pow(maxFreq / minFreq, normX);
-                let amp = getAmplitude(freq);
+                const amp = getAmplitude(freq);
+                this.#pixelAmplitudes[px] = Math.max(0, Math.min(1, amp));
+            }
 
-                if (amp < 0) amp = 0;
-                if (amp > 1) amp = 1;
-                const y = height - amp * height;
-                points.push({ x: px, y });
+            // Mild 1D Gaussian-like blur in screen-pixel space. This softens
+            // individual FFT-bin detail while keeping broad peaks readable.
+            const source = this.#pixelAmplitudes;
+            for (let px = 0; px < width; px++) {
+                let weighted = 0;
+                for (let k = -this.#blurRadius; k <= this.#blurRadius; k++) {
+                    const sampleX = Math.max(0, Math.min(width - 1, px + k));
+                    weighted += source[sampleX] * this.#blurKernel[k + this.#blurRadius];
+                }
+                points.push({ x: px, y: height - (weighted / 16) * height });
             }
 
             if (points.length < 2) return;
