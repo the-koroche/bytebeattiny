@@ -215,3 +215,125 @@ button:disabled { opacity: .38; cursor: not-allowed !important; }
     grid-row: 3;
   }
 }
+
+
+/* Compact desktop signal rail: keep the editor dominant and controls nearby. */
+.brand-logo {
+  display: block;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  object-fit: contain;
+  border-radius: 12px;
+}
+
+@media (min-width: 901px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1.55fr) minmax(300px, 0.85fr);
+    grid-template-rows: minmax(500px, 1fr);
+    min-height: calc(100svh - 140px);
+    align-items: stretch;
+  }
+
+  .editor-card {
+    grid-column: 1;
+    grid-row: 1;
+    min-height: 500px;
+  }
+
+  .right-rail {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .visualizer-card {
+    height: 190px;
+    min-height: 190px;
+    flex: 0 0 auto;
+  }
+
+  .visualizer-stage {
+    min-height: 0;
+    height: 88px;
+    flex: 1 1 auto;
+  }
+
+  .transport-card {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 16px;
+    padding: 18px;
+  }
+
+  .transport-main,
+  .transport-secondary {
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .transport-buttons {
+    gap: 6px;
+  }
+
+  .round-icon-button {
+    width: 38px;
+    height: 38px;
+  }
+
+  .play-button {
+    width: 44px;
+    height: 44px;
+  }
+
+  .volume-control {
+    min-width: 0;
+    flex: 1 1 150px;
+    gap: 8px;
+  }
+
+  #volume-range {
+    min-width: 50px;
+    width: auto;
+    flex: 1;
+  }
+}
+
+/* Off mode collapses to a small status panel instead of reserving canvas space. */
+.visualizer-card.is-off {
+  height: auto;
+  min-height: 0;
+}
+
+.visualizer-card.is-off .compact-heading {
+  padding: 14px 18px;
+  margin: 0;
+}
+
+.visualizer-card.is-off .visualizer-stage,
+.visualizer-card.is-off .visualizer-footer {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .right-rail {
+    display: contents;
+  }
+
+  .visualizer-card {
+    height: auto;
+  }
+
+  .visualizer-stage {
+    height: auto;
+    min-height: 0;
+  }
+}
