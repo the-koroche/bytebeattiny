@@ -10,7 +10,9 @@ function getInitialTheme() {
 
 export function applyTheme(theme) {
   const nextTheme = theme === "light" ? "light" : "dark";
-  document.documentElement.dataset.theme = nextTheme;
+  const root = document.documentElement;
+  root.dataset.theme = "baseline";
+  root.dataset.themeMode = nextTheme;
   const toggle = document.querySelector("#theme-toggle");
   const icon = toggle?.querySelector(".theme-icon");
   const label = nextTheme === "dark" ? "Switch to light theme" : "Switch to dark theme";
