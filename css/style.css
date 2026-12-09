@@ -787,3 +787,14 @@ m-progress.progress-bar {
   height: 12px;
   border-width: 2px;
 }
+
+
+/* Keep the volume caption consistent with the Sample and Playback position labels. */
+.transport-volume .volume-label {
+  grid-column: 1 / -1;
+  justify-self: start;
+  color: var(--text-dim);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.4;
+}
