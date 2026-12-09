@@ -28,3 +28,6 @@ export function initializeTheme() {
     applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
   });
 }
+
+// Keep theme controls available even if the editor's CDN modules fail to load.
+initializeTheme();
