@@ -33,10 +33,9 @@ export function setupPlaybackControls(codeEditor) {
       const current = Math.max(0, Math.trunc(sample));
       furthestSample = Math.max(furthestSample, current);
       const max = Math.max(1, furthestSample);
-      seekbar.max = String(max);
-      seekbar.value = String(Math.min(current, max));
-      seekbar.disabled = furthestSample === 0;
-      seekbar.style.setProperty("--seek-progress", `${(current / max) * 100}%`);
+      seekbar.setAttribute("max", String(max));
+      seekbar.value = Math.min(current, max);
+      seekbar.toggleAttribute("disabled", furthestSample === 0);
     }
   }
 
@@ -139,11 +138,10 @@ export function setupPlaybackControls(codeEditor) {
     previousSpeed = player.speed;
     player.speed = 0;
   });
-  seekbar?.addEventListener("input", () => {
-    const value = Number(seekbar.value);
+  seekbar?.addEventListener("input", event => {
+    const value = Number(event.detail?.value ?? seekbar.value);
     player.t = value;
     updatePosition(value);
-    seekbar.style.setProperty("--seek-progress", `${(value / Math.max(1, Number(seekbar.max))) * 100}%`);
   });
   const finishSeeking = () => {
     if (!draggingSeekbar) return;
@@ -156,23 +154,24 @@ export function setupPlaybackControls(codeEditor) {
   seekbar?.addEventListener("pointercancel", finishSeeking);
   seekbar?.addEventListener("blur", finishSeeking);
 
-  volumeRange?.addEventListener("input", () => {
-    const value = Number(volumeRange.value);
+  function applyVolume(nextValue) {
+    const value = Math.max(0, Math.min(150, Number(nextValue) || 0));
+    volumeRange.value = value;
     player.volume = value / 100;
     if (volumeValue) volumeValue.textContent = `${value}%`;
-    volumeRange.style.setProperty("--range-progress", `${(value / 150) * 100}%`);
+  }
+
+  volumeRange?.addEventListener("input", event => {
+    applyVolume(event.detail?.value ?? volumeRange.value);
   });
   volumeRange?.addEventListener("wheel", event => {
     event.preventDefault();
-    volumeRange.value = String(Math.max(0, Math.min(150, Number(volumeRange.value) + (event.deltaY < 0 ? 5 : -5))));
-    volumeRange.dispatchEvent(new Event("input", { bubbles: true }));
+    applyVolume(Number(volumeRange.value) + (event.deltaY < 0 ? 5 : -5));
   }, { passive: false });
   volumeValue?.addEventListener("click", () => {
-    volumeRange.value = "100";
-    volumeRange.dispatchEvent(new Event("input", { bubbles: true }));
+    applyVolume(100);
   });
-  volumeRange.value = "75";
-  volumeRange.dispatchEvent(new Event("input"));
+  applyVolume(75);
   updateSpeedButtons(0);
   updatePosition(0);
 }
