@@ -23,7 +23,7 @@ try {
 
 function compileSource(source) {
   return loadCode(source, statusElement).then(result => {
-    codeEditor.setError(!result.success);
+    codeEditor.setError(result.success ? null : result);
     return result;
   });
 }
