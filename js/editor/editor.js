@@ -6,10 +6,9 @@ import {
 } from "@codemirror/view";
 import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
 import {
-  bracketMatching, defaultHighlightStyle, HighlightStyle, foldGutter, foldKeymap,
+  bracketMatching, defaultHighlightStyle, foldGutter, foldKeymap,
   indentOnInput, syntaxHighlighting, syntaxTree
 } from "@codemirror/language";
-import { tags } from "@lezer/highlight";
 import { javascript } from "@codemirror/lang-javascript";
 
 const DEFAULT_CODE = `// Bytebeat Tiny — Live Editor (bbt.js)
@@ -46,24 +45,6 @@ const errorLineField = StateField.define({
   },
   provide: field => EditorView.decorations.from(field)
 });
-
-const codeHighlightStyle = HighlightStyle.define([
-  { tag: tags.keyword, color: "var(--syntax-keyword)", fontWeight: "600" },
-  { tag: tags.controlKeyword, color: "var(--syntax-control)", fontWeight: "600" },
-  { tag: tags.definitionKeyword, color: "var(--syntax-control)", fontWeight: "600" },
-  { tag: tags.operatorKeyword, color: "var(--syntax-control)" },
-  { tag: tags.string, color: "var(--syntax-string)" },
-  { tag: tags.number, color: "var(--syntax-number)" },
-  { tag: tags.bool, color: "var(--syntax-boolean)" },
-  { tag: tags.null, color: "var(--syntax-boolean)" },
-  { tag: tags.comment, color: "var(--syntax-comment)", fontStyle: "italic" },
-  { tag: tags.variableName, color: "var(--syntax-identifier)" },
-  { tag: tags.function(tags.variableName), color: "var(--syntax-function)" },
-  { tag: tags.propertyName, color: "var(--syntax-property)" },
-  { tag: tags.operator, color: "var(--syntax-operator)" },
-  { tag: tags.punctuation, color: "var(--syntax-punctuation)" },
-  { tag: tags.bracket, color: "var(--syntax-bracket)" }
-]);
 
 const editorTheme = EditorView.theme({
   "&": {
@@ -125,7 +106,6 @@ export class CodeEditor {
         bracketMatching(),
         javascript(),
         syntaxHighlighting(defaultHighlightStyle),
-        syntaxHighlighting(codeHighlightStyle),
         errorLineField,
         editorTheme,
         EditorView.lineWrapping,
