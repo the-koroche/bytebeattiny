@@ -457,7 +457,7 @@ button:not(:disabled):active { transform:scale(.94); }
 
 
 /* Material 3 slider treatment for native range controls. */
-input[type="range"] {
+input[type="range"]:not(.wave-seekbar) {
   --range-progress: 50%;
   appearance: none;
   -webkit-appearance: none;
@@ -468,22 +468,22 @@ input[type="range"] {
   cursor: pointer;
   accent-color: var(--primary);
 }
-input[type="range"]::-webkit-slider-runnable-track {
+input[type="range"]:not(.wave-seekbar)::-webkit-slider-runnable-track {
   height: 4px;
   border-radius: 999px;
   background: linear-gradient(to right, var(--primary) 0 var(--range-progress), var(--surface-high) var(--range-progress) 100%);
 }
-input[type="range"]::-moz-range-track {
+input[type="range"]:not(.wave-seekbar)::-moz-range-track {
   height: 4px;
   border-radius: 999px;
   background: var(--surface-high);
 }
-input[type="range"]::-moz-range-progress {
+input[type="range"]:not(.wave-seekbar)::-moz-range-progress {
   height: 4px;
   border-radius: 999px;
   background: var(--primary);
 }
-input[type="range"]::-webkit-slider-thumb {
+input[type="range"]:not(.wave-seekbar)::-webkit-slider-thumb {
   appearance: none;
   -webkit-appearance: none;
   width: 18px;
@@ -495,7 +495,7 @@ input[type="range"]::-webkit-slider-thumb {
   box-shadow: 0 1px 3px #0003;
   transition: transform var(--motion-expressive), box-shadow var(--motion-spatial);
 }
-input[type="range"]::-moz-range-thumb {
+input[type="range"]:not(.wave-seekbar)::-moz-range-thumb {
   width: 18px;
   height: 18px;
   border: 0;
@@ -503,21 +503,21 @@ input[type="range"]::-moz-range-thumb {
   background: var(--primary);
   box-shadow: 0 1px 3px #0003;
 }
-input[type="range"]:hover::-webkit-slider-thumb {
+input[type="range"]:not(.wave-seekbar):hover::-webkit-slider-thumb {
   transform: scale(1.12);
   box-shadow: 0 2px 8px color-mix(in srgb, var(--primary) 35%, transparent);
 }
-input[type="range"]:focus-visible {
+input[type="range"]:not(.wave-seekbar):focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 5px;
   border-radius: 999px;
 }
-input[type="range"]:disabled { cursor: not-allowed; opacity: .45; }
+input[type="range"]:not(.wave-seekbar):disabled { cursor: not-allowed; opacity: .45; }
 
 /* CodeMirror must occupy the complete editor flex area. */
 .code-editor { width: 100%; min-width: 0; }
 .code-editor > .cm-editor { width: 100%; min-width: 0; min-height: 100%; flex: 1 1 auto; }
 .code-editor .cm-scroller { min-height: 0; }
 @media (prefers-reduced-motion: reduce) {
-  input[type="range"]::-webkit-slider-thumb { transition: none; }
+  input[type="range"]:not(.wave-seekbar)::-webkit-slider-thumb { transition: none; }
 }
