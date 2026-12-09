@@ -49,14 +49,26 @@ export function setupPlaybackControls(codeEditor) {
   }
 
   function updateSpeedButtons(speed) {
-    const reverseSpeed = speed < 0 ? Math.min(-speed * 2, 64) : 0;
-    const forwardSpeed = speed > 0 ? Math.min(speed * 2, 64) : 0;
-    buttonReverse.textContent = reverseSpeed ? String(reverseSpeed) : "◀";
-    buttonPlay.textContent = forwardSpeed ? String(forwardSpeed) : "▶";
+    const reverseSpeed = speed < 0 ? Math.abs(speed) : 0;
+    const forwardSpeed = speed > 0 ? speed : 0;
+    const reverseValue = buttonReverse.querySelector(".speed-value");
+    const forwardValue = buttonPlay.querySelector(".speed-value");
+
+    if (reverseValue) reverseValue.textContent = reverseSpeed > 1 ? `${reverseSpeed}×` : "";
+    if (forwardValue) forwardValue.textContent = forwardSpeed > 1 ? `${forwardSpeed}×` : "";
+
     buttonReverse.disabled = speed <= -64;
     buttonPlay.disabled = speed >= 64;
-    buttonReverse.setAttribute("aria-label", reverseSpeed ? `Increase reverse speed to ${reverseSpeed}x` : "Reverse");
-    buttonPlay.setAttribute("aria-label", forwardSpeed ? `Increase playback speed to ${forwardSpeed}x` : "Play");
+    buttonReverse.classList.toggle("is-active", speed < 0);
+    buttonPlay.classList.toggle("is-active", speed > 0);
+    buttonPause.classList.toggle("is-active", speed === 0);
+    buttonReverse.setAttribute("aria-pressed", String(speed < 0));
+    buttonPlay.setAttribute("aria-pressed", String(speed > 0));
+    buttonPause.setAttribute("aria-pressed", String(speed === 0));
+    buttonReverse.setAttribute("aria-label", reverseSpeed ? `Reverse at ${reverseSpeed}x; press again to double speed` : "Reverse playback");
+    buttonPlay.setAttribute("aria-label", forwardSpeed ? `Play at ${forwardSpeed}x; press again to double speed` : "Play");
+    buttonReverse.title = reverseSpeed ? `Reverse · ${reverseSpeed}×` : "Reverse playback";
+    buttonPlay.title = forwardSpeed ? `Play · ${forwardSpeed}×` : "Play";
   }
 
   async function setPlaybackSpeed(speed) {
