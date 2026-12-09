@@ -13,21 +13,23 @@ initializeTheme();
 setupUI(codeEditor);
 
 let shareTimer = 0;
-codeEditor.textarea.addEventListener("input", () => {
-  const source = codeEditor.value;
-  loadCode(source, statusElement);
+function compileSource(source) {
+  return loadCode(source, statusElement).then(result => {
+    codeEditor.setError(!result.success);
+    return result;
+  });
+}
+
+codeEditor.onChange(source => {
+  compileSource(source);
   window.clearTimeout(shareTimer);
   shareTimer = window.setTimeout(() => writeSharedCode(source), 120);
 });
 
 try {
   const sharedCode = readSharedCode();
-  if (sharedCode !== null) {
-    codeEditor.value = sharedCode;
-    loadCode(sharedCode, statusElement);
-  } else {
-    loadCode(codeEditor.value, statusElement);
-  }
+  if (sharedCode !== null) codeEditor.value = sharedCode;
+  compileSource(codeEditor.value);
 } catch (error) {
   statusElement.textContent = `Unable to load shared code: ${error.message}`;
   statusElement.classList.add("is-error");
