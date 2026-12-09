@@ -12,6 +12,7 @@ export class DataVisualizer extends Visualizer {
 
         this.writePos = 0;
         this.readPos = 0;
+        this.totalSamples = 0;
         this.isMono = true;
 
         this._onBufferData = this._onBufferData.bind(this);
@@ -26,21 +27,40 @@ export class DataVisualizer extends Visualizer {
         this.isMono = isMono;
         const len = left.length;
 
-        for (let i = 0; i < len; i++) {
-            const idx = (this.writePos + i) % this.capacity;
-            this.ringLeft[idx] = left[i];
-            this.ringRight[idx] = (!isMono && right) ? right[i] : left[i];
+        // If a single incoming block exceeds the ring, retain its newest section.
+        if (len >= this.capacity) {
+            const start = len - this.capacity;
+            this.ringLeft.set(left.subarray(start));
+            if (!isMono && right) this.ringRight.set(right.subarray(start));
+            else this.ringRight.set(left.subarray(start));
+            this.writePos = 0;
+            this.readPos = 0;
+            this.totalSamples = this.capacity;
+            return;
+        }
+
+        const firstPart = Math.min(len, this.capacity - this.writePos);
+        this.ringLeft.set(left.subarray(0, firstPart), this.writePos);
+        if (!isMono && right) this.ringRight.set(right.subarray(0, firstPart), this.writePos);
+        else this.ringRight.set(left.subarray(0, firstPart), this.writePos);
+
+        const remaining = len - firstPart;
+        if (remaining > 0) {
+            this.ringLeft.set(left.subarray(firstPart), 0);
+            if (!isMono && right) this.ringRight.set(right.subarray(firstPart), 0);
+            else this.ringRight.set(left.subarray(firstPart), 0);
         }
 
         this.writePos = (this.writePos + len) % this.capacity;
-
-        if (this.getUnreadSamplesCount() > this.capacity - 2000) {
-            this.readPos = (this.writePos - this.bufferSize + this.capacity) % this.capacity;
-        }
+        this.totalSamples = Math.min(this.capacity, this.totalSamples + len);
     }
 
     getUnreadSamplesCount() {
         return (this.writePos - this.readPos + this.capacity) % this.capacity;
+    }
+
+    getRecentStart(count) {
+        return (this.writePos - count + this.capacity) % this.capacity;
     }
 
     getPeakLeft(offset, count) {
@@ -85,29 +105,13 @@ export class DataVisualizer extends Visualizer {
         return { min, max };
     }
 
-    fillDensityHistogram(offset, count, centerY, amplitude, height, countsL, countsR) {
-        for (let i = 0; i < count; i++) {
-            const idx = (this.readPos + offset + i) % this.capacity;
-
-            let valL = Math.max(-1, Math.min(1, this.ringLeft[idx]));
-            let yL = (centerY - valL * amplitude) | 0;
-            if (yL >= 0 && yL < height) countsL[yL]++;
-
-            if (!this.isMono) {
-                let valR = Math.max(-1, Math.min(1, this.ringRight[idx]));
-                let yR = (centerY - valR * amplitude) | 0;
-                if (yR >= 0 && yR < height) countsR[yR]++;
-            }
-        }
-    }
-
     advanceRead(count) {
         this.readPos = (this.readPos + count) % this.capacity;
     }
 
     skipToLatest(keepSamples) {
-        const keep = Math.min(keepSamples, this.getUnreadSamplesCount());
-        this.readPos = (this.writePos - keep + this.capacity) % this.capacity;
+        const keep = Math.min(keepSamples, this.totalSamples);
+        this.readPos = this.getRecentStart(keep);
     }
 
     clear() {
@@ -115,6 +119,7 @@ export class DataVisualizer extends Visualizer {
         this.ringRight.fill(0);
         this.writePos = 0;
         this.readPos = 0;
+        this.totalSamples = 0;
     }
 
     resize(bufferSize) {
