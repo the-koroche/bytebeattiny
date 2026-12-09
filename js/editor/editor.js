@@ -6,9 +6,10 @@ import {
 } from "@codemirror/view";
 import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
 import {
-  bracketMatching, defaultHighlightStyle, foldGutter, foldKeymap,
+  bracketMatching, HighlightStyle, foldGutter, foldKeymap,
   indentOnInput, syntaxHighlighting, syntaxTree
 } from "@codemirror/language";
+import { tags } from "@lezer/highlight";
 import { javascript } from "@codemirror/lang-javascript";
 
 const DEFAULT_CODE = `// Bytebeat Tiny — Live Editor (bbt.js)
@@ -31,13 +32,13 @@ const errorLineField = StateField.define({
     decorations = decorations.map(transaction.changes);
     for (const effect of transaction.effects) {
       if (!effect.is(setErrorDecorations)) continue;
-      const lineNumber = effect.value;
-      if (!lineNumber) return Decoration.none;
-      const line = transaction.state.doc.line(Math.min(lineNumber, transaction.state.doc.lines));
+      const diagnostic = effect.value;
+      if (!diagnostic?.line) return Decoration.none;
+      const line = transaction.state.doc.line(Math.max(1, Math.min(diagnostic.line, transaction.state.doc.lines)));
       return Decoration.set([
         Decoration.line({
           class: "cm-compiler-error-line",
-          attributes: { title: "Syntax error detected on this line" }
+          attributes: { title: diagnostic.message || "Compilation error" }
         }).range(line.from)
       ]);
     }
@@ -45,6 +46,24 @@ const errorLineField = StateField.define({
   },
   provide: field => EditorView.decorations.from(field)
 });
+
+const codeHighlightStyle = HighlightStyle.define([
+  { tag: tags.keyword, color: "var(--syntax-keyword)", fontWeight: "600" },
+  { tag: tags.controlKeyword, color: "var(--syntax-control)", fontWeight: "600" },
+  { tag: tags.definitionKeyword, color: "var(--syntax-control)", fontWeight: "600" },
+  { tag: tags.operatorKeyword, color: "var(--syntax-control)" },
+  { tag: tags.string, color: "var(--syntax-string)" },
+  { tag: tags.number, color: "var(--syntax-number)" },
+  { tag: tags.bool, color: "var(--syntax-boolean)" },
+  { tag: tags.null, color: "var(--syntax-boolean)" },
+  { tag: tags.comment, color: "var(--syntax-comment)", fontStyle: "italic" },
+  { tag: tags.variableName, color: "var(--syntax-identifier)" },
+  { tag: tags.function(tags.variableName), color: "var(--syntax-function)" },
+  { tag: tags.propertyName, color: "var(--syntax-property)" },
+  { tag: tags.operator, color: "var(--syntax-operator)" },
+  { tag: tags.punctuation, color: "var(--syntax-punctuation)" },
+  { tag: tags.bracket, color: "var(--syntax-bracket)" }
+]);
 
 const editorTheme = EditorView.theme({
   "&": {
@@ -105,7 +124,7 @@ export class CodeEditor {
         indentOnInput(),
         bracketMatching(),
         javascript(),
-        syntaxHighlighting(defaultHighlightStyle, { fallback: true }),
+        syntaxHighlighting(codeHighlightStyle),
         errorLineField,
         editorTheme,
         EditorView.lineWrapping,
@@ -139,23 +158,31 @@ export class CodeEditor {
     return () => this.changeListeners.delete(listener);
   }
 
-  setError(hasError) {
-    if (!hasError) {
+  setError(diagnostic) {
+    if (!diagnostic) {
       this.view.dispatch({ effects: setErrorDecorations.of(null) });
       return;
     }
 
-    // Only underline a line when CodeMirror's parser can identify an exact
-    // malformed JavaScript location. Never guess from a compiler message.
-    let firstErrorLine = null;
-    syntaxTree(this.view.state).iterate({
-      enter: node => {
-        if (firstErrorLine === null && node.type.isError) {
-          firstErrorLine = this.view.state.doc.lineAt(node.from).number;
+    // Prefer a precise location reported by bbt.js (for example, a bad /*! directive).
+    // Otherwise use CodeMirror's JavaScript parser location when available.
+    let line = Number.isInteger(diagnostic.line) ? diagnostic.line : null;
+    if (!line) {
+      syntaxTree(this.view.state).iterate({
+        enter: node => {
+          if (line === null && node.type.isError) {
+            line = this.view.state.doc.lineAt(node.from).number;
+          }
         }
-      }
+      });
+    }
+
+    this.view.dispatch({
+      effects: setErrorDecorations.of(line ? {
+        line,
+        message: diagnostic.error || "Compilation error"
+      } : null)
     });
-    this.view.dispatch({ effects: setErrorDecorations.of(firstErrorLine) });
   }
 
   focus() {
