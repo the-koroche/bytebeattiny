@@ -32,42 +32,59 @@ export class WaveformVisualizer extends DataVisualizer {
         ctx.stroke();
     }
 
-    #drawFilledEnvelope(data, start, count, centerY, amplitude, width, color) {
+    #drawMinMaxLine(data, start, count, centerY, amplitude, width, color) {
         const { ctx } = this;
-        const upper = new Float32Array(width);
-        const lower = new Float32Array(width);
+        ctx.beginPath();
+        let hasPoint = false;
 
         for (let x = 0; x < width; x++) {
             const from = Math.floor((x / width) * count);
             const to = Math.max(from + 1, Math.floor(((x + 1) / width) * count));
-            let min = 0;
-            let max = 0;
+            let min = Infinity;
+            let max = -Infinity;
+            let minIndex = from;
+            let maxIndex = from;
 
             for (let i = from; i < Math.min(to, count); i++) {
                 const value = data[(start + i) % this.capacity];
-                if (value < min) min = value;
-                if (value > max) max = value;
+                if (value < min) {
+                    min = value;
+                    minIndex = i;
+                }
+                if (value > max) {
+                    max = value;
+                    maxIndex = i;
+                }
             }
 
-            upper[x] = centerY - max * amplitude;
-            lower[x] = centerY - min * amplitude;
+            // Connect each bucket's extrema in their original sample order.
+            const firstIndex = Math.min(minIndex, maxIndex);
+            const secondIndex = Math.max(minIndex, maxIndex);
+            const firstValue = minIndex <= maxIndex ? min : max;
+            const secondValue = minIndex <= maxIndex ? max : min;
+
+            const firstX = count <= 1 ? 0 : (firstIndex / (count - 1)) * (width - 1);
+            const secondX = count <= 1 ? 0 : (secondIndex / (count - 1)) * (width - 1);
+            const firstY = centerY - firstValue * amplitude;
+            const secondY = centerY - secondValue * amplitude;
+
+            if (!hasPoint) {
+                ctx.moveTo(firstX, firstY);
+                hasPoint = true;
+            } else {
+                ctx.lineTo(firstX, firstY);
+            }
+
+            if (secondIndex !== firstIndex) {
+                ctx.lineTo(secondX, secondY);
+            }
         }
 
-        // Build a closed min/max envelope, preserving transient peaks per pixel.
-        ctx.beginPath();
-        ctx.moveTo(0, upper[0]);
-        for (let x = 1; x < width; x++) {
-            ctx.lineTo(x, upper[x]);
-        }
-        for (let x = width - 1; x >= 0; x--) {
-            ctx.lineTo(x, lower[x]);
-        }
-        ctx.closePath();
-
-        ctx.fillStyle = color;
-        ctx.globalAlpha = 0.28;
-        ctx.fill();
-        ctx.globalAlpha = 1;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.25;
+        ctx.lineJoin = "round";
+        ctx.lineCap = "round";
+        ctx.stroke();
     }
 
     render() {
@@ -90,11 +107,10 @@ export class WaveformVisualizer extends DataVisualizer {
         const centerY = height / 2;
         const amplitude = height * 0.45;
 
-        // Keep a clean connected line while samples fit across the canvas.
-        // Switch to a filled min/max envelope when multiple samples map to a pixel.
+        // Always draw an unfilled connected line; retain per-pixel extrema when downsampling.
         const draw = count <= width
             ? this.#drawInterpolated.bind(this)
-            : this.#drawFilledEnvelope.bind(this);
+            : this.#drawMinMaxLine.bind(this);
 
         if (this.isMono) {
             draw(this.ringLeft, start, count, centerY, amplitude, width, this.colors.mono);
