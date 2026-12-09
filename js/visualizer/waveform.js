@@ -23,6 +23,11 @@ export class WaveformVisualizer extends DataVisualizer {
 
         if (width === 0 || height === 0) return;
 
+        const theme = getComputedStyle(canvas);
+        this.colors.mono = theme.getPropertyValue("--visualizer-wave").trim() || "#ffffff";
+        this.colors.left = theme.getPropertyValue("--visualizer-left").trim() || "#00ff88";
+        this.colors.right = theme.getPropertyValue("--visualizer-right").trim() || "#ff66cc";
+
         if (clearBackground) {
             ctx.clearRect(0, 0, width, height);
 
