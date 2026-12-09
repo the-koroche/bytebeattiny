@@ -1,13 +1,8 @@
 import { CodeEditor } from "./editor/editor.js";
 import { setupUI } from "./ui.js";
 import { loadCode } from "./player-manager.js";
-import { initializeTheme } from "./app/theme.js";
 import { readSharedCode, writeSharedCode } from "./app/share-state.js";
 import { resizeVisualizerCanvas } from "./visualizer-manager.js";
-
-// Initialize theme controls before editor setup so a UI initialization error
-// cannot prevent the light/dark toggle from being wired.
-initializeTheme();
 
 const editorContainer = document.querySelector("#code-editor");
 const statusElement = document.querySelector("#error-text");
