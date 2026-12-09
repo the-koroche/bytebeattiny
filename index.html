@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="baseline" data-theme-mode="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,6 +8,7 @@
   <meta name="description" content="Bytebeat Tiny — a browser-based bytebeat editor and player.">
   <title>Bytebeat Tiny</title>
   <link rel="icon" href="favicon.ico">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/material@3.17.4/dist/styles/base-elements.css">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/editor.css">
   <script type="importmap">
@@ -101,11 +102,10 @@
           </div>
           <button id="export-sound-button" class="filled-button transport-export" type="button"><span aria-hidden="true">⇧</span> Export</button>
         </div>
-        <div class="seekbar-row"><label for="seekbar">Playback position</label><input id="seekbar" class="wave-seekbar" type="range" min="0" max="1" value="0" step="1" disabled aria-label="Seek through played samples"></div>
+        <div class="seekbar-row"><label>Playback position</label><m-slider id="seekbar" min="0" max="1" value="0" step="1" disabled aria-label="Playback position"></m-slider></div>
         <div class="volume-control transport-volume">
-          <label for="volume-range">Volume</label>
-          <input id="volume-range" type="range" min="0" max="150" value="75">
-          <output id="volume-value" for="volume-range">75%</output>
+          <m-slider id="volume-range" min="0" max="150" value="75" label="Volume" aria-label="Volume"></m-slider>
+          <output id="volume-value">75%</output>
         </div>
       </section>
       </div>
@@ -123,7 +123,7 @@
           <div class="form-field"><label for="export-range-start">Start sample</label><input type="number" id="export-range-start" value="0"></div>
           <div class="form-field"><label for="export-range-end">End sample</label><input type="number" id="export-range-end" value="80000"></div>
         </div>
-        <div class="export-progress"><progress class="progress-bar" id="export-progress-bar" value="0" max="100"></progress><output class="progress-value" id="export-progress-value">0%</output></div>
+        <div class="export-progress"><m-progress class="progress-bar" id="export-progress-bar" value="0" max="100" shape="wavy" thickness="thick" aria-label="WAV export progress"></m-progress><output class="progress-value" id="export-progress-value">0%</output></div>
         <div class="dialog-actions"><button type="button" id="export-cancel" class="text-button">Cancel</button><button type="submit" id="export-sound" class="filled-button">Export</button></div>
       </form>
     </dialog>
