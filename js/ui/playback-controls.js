@@ -117,8 +117,9 @@ export function setupPlaybackControls(codeEditor) {
     }
   });
 
-  seekbar?.addEventListener("pointerdown", async () => {
-    await ensurePlayer();
+  seekbar?.addEventListener("pointerdown", () => {
+    // The seekbar is enabled only after playback has initialized the player.
+    // Pause synchronously so a quick pointer release cannot race initialization.
     draggingSeekbar = true;
     previousSpeed = player.speed;
     player.speed = 0;
