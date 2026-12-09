@@ -33,9 +33,10 @@ export function setupPlaybackControls(codeEditor) {
       const current = Math.max(0, Math.trunc(sample));
       furthestSample = Math.max(furthestSample, current);
       const max = Math.max(1, furthestSample);
-      seekbar.setAttribute("max", String(max));
-      seekbar.value = Math.min(current, max);
-      seekbar.toggleAttribute("disabled", furthestSample === 0);
+      seekbar.max = String(max);
+      seekbar.value = String(Math.min(current, max));
+      seekbar.disabled = furthestSample === 0;
+      seekbar.style.setProperty("--seek-progress", `${(current / max) * 100}%`);
     }
   }
 
@@ -138,10 +139,11 @@ export function setupPlaybackControls(codeEditor) {
     previousSpeed = player.speed;
     player.speed = 0;
   });
-  seekbar?.addEventListener("input", event => {
-    const value = Number(event.detail?.value ?? seekbar.value);
+  seekbar?.addEventListener("input", () => {
+    const value = Number(seekbar.value);
     player.t = value;
     updatePosition(value);
+    seekbar.style.setProperty("--seek-progress", `${(value / Math.max(1, Number(seekbar.max))) * 100}%`);
   });
   const finishSeeking = () => {
     if (!draggingSeekbar) return;
