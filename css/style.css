@@ -17,7 +17,7 @@
   --visualizer-wave: #d0bcff; --visualizer-left: #80d7b0; --visualizer-right: #e7a5d7; --visualizer-fill: #d0bcff;
   --shadow: 0 8px 28px #0003;
 }
-:root[data-theme="light"] {
+:root[data-theme-mode="light"] {
   color-scheme: light;
   --bg: #f7f2fa; --surface: #fff; --surface-container: #f0ecf4;
   --surface-high: #e9e3ed; --surface-low: #f4f0f7;
@@ -704,4 +704,41 @@ input[type="range"]:not(.wave-seekbar):hover::-webkit-slider-thumb {
   .transport-export { margin-left: auto; }
   .transport-volume { grid-template-columns: 1fr auto; }
   .transport-volume label { grid-column: 1 / -1; }
+}
+
+
+/* md3.io Material 3 Expressive controls */
+m-slider {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  color: var(--text);
+}
+.transport-volume {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 12px;
+}
+.transport-volume m-slider {
+  min-width: 0;
+  width: 100%;
+}
+.transport-volume #volume-value {
+  align-self: center;
+  padding-bottom: 2px;
+}
+.seekbar-row m-slider {
+  min-width: 0;
+  width: 100%;
+}
+m-progress.progress-bar {
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+}
+@media (max-width: 420px) {
+  .transport-volume {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
 }
