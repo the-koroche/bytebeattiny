@@ -5,10 +5,12 @@
   --syntax-boolean:#ffca9d; --syntax-property:#a9d8e8; --syntax-punctuation:#c7c1d1; --syntax-bracket:#d6c6ff;
   --syntax-error:#ef7777; --syntax-bracket-1:#e4c879; --syntax-bracket-2:#d5a0d4; --syntax-bracket-3:#82bce8;
 }
-:root[data-theme="light"] {
+:root[data-theme-mode="light"] {
   --syntax-comment:#65804f; --syntax-string:#a65332; --syntax-function:#856313;
   --syntax-identifier:#28617d; --syntax-keyword:#315f9d; --syntax-control:#92518f;
-  --syntax-number:#47743d; --syntax-error:#c62828; --syntax-bracket-1:#9a6a00;
+  --syntax-number:#47743d; --syntax-error:#c62828; --syntax-boolean:#8b4b12;
+  --syntax-property:#28617d; --syntax-punctuation:#49454f; --syntax-bracket:#6750a4;
+  --syntax-bracket-1:#9a6a00;
   --syntax-bracket-2:#93428f; --syntax-bracket-3:#176b9b;
 }
 .comment{color:var(--syntax-comment)} .string{color:var(--syntax-string)}
