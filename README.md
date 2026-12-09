@@ -4,8 +4,6 @@
 
 Bytebeat Tiny is a **lightweight web-based bytebeat studio** for writing, playing, visualizing, and exporting algorithmic audio. It combines a focused code editor with a clean **Material Design 3 (MD3)-inspired interface** — no installation, build system, or heavyweight framework required.
 
-> **BYTEBEAT · MD3 · WEB · EXPORT · LIGHTWEIGHT**
-
 ## Why Bytebeat Tiny?
 
 - **Bytebeat first** — write expressions and hear them immediately.
