@@ -599,7 +599,14 @@ class BytebeatProcessor extends AudioWorkletProcessor {
                     if (typeof value !== 'number' && !Array.isArray(value) && !ArrayBuffer.isView(value)) {
                         value = 0;
                     }
-                } catch {
+                } catch (error) {
+                    if (!this.runtimeErrorReported) {
+                        this.runtimeErrorReported = true;
+                        this.port.postMessage({
+                            type: 'expression-error',
+                            message: error?.message || 'Expression evaluation failed'
+                        });
+                    }
                     value = 0;
                 }
 
