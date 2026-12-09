@@ -105,7 +105,7 @@ export class CodeEditor {
         indentOnInput(),
         bracketMatching(),
         javascript(),
-        syntaxHighlighting(defaultHighlightStyle),
+        syntaxHighlighting(defaultHighlightStyle, { fallback: true }),
         errorLineField,
         editorTheme,
         EditorView.lineWrapping,
