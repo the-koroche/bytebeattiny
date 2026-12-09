@@ -17,6 +17,7 @@ export function setupPlaybackControls(codeEditor) {
   let editingSample = false;
   let previousSpeed = 0;
   let draggingSeekbar = false;
+  let furthestSample = 0;
 
   function formatTime(sample) {
     const seconds = Math.abs(sample) / Math.max(1, player.sampleRate || 8000);
@@ -30,10 +31,11 @@ export function setupPlaybackControls(codeEditor) {
     if (elapsedOutput) elapsedOutput.textContent = formatTime(sample);
     if (seekbar && !draggingSeekbar) {
       const current = Math.max(0, Math.trunc(sample));
-      const max = Math.max(1, current);
+      furthestSample = Math.max(furthestSample, current);
+      const max = Math.max(1, furthestSample);
       seekbar.max = String(max);
-      seekbar.value = String(current);
-      seekbar.disabled = current === 0;
+      seekbar.value = String(Math.min(current, max));
+      seekbar.disabled = furthestSample === 0;
       seekbar.style.setProperty("--seek-progress", `${(current / max) * 100}%`);
     }
   }
@@ -75,6 +77,7 @@ export function setupPlaybackControls(codeEditor) {
     player.stop();
     await setPlaybackSpeed(0);
     getVisualizer()?.clear?.();
+    furthestSample = 0;
     updatePosition(0);
     setStatus("Playback stopped");
   });
@@ -82,13 +85,13 @@ export function setupPlaybackControls(codeEditor) {
     await ensurePlayer();
     player.t = 0;
     getVisualizer()?.clear?.();
+    furthestSample = 0;
     updatePosition(0);
     setStatus("Returned to start");
   });
 
-  async function pauseForEditing() {
+  function pauseForEditing() {
     if (editingSample) return;
-    await ensurePlayer();
     editingSample = true;
     previousSpeed = player.speed;
     player.speed = 0;
