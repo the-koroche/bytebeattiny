@@ -1475,3 +1475,42 @@ body {
     min-height: 60px;
   }
 }
+
+
+/* Fit the stacked visualizer inside its grid row instead of overflowing it. */
+@media (max-width: 900px) {
+  .right-rail > .visualizer-card:not(.is-off) {
+    box-sizing: border-box;
+    height: 360px;
+    min-height: 360px;
+    max-height: 360px;
+    flex: 0 0 360px;
+  }
+
+  .right-rail > .visualizer-card:not(.is-off) .compact-heading {
+    flex: 0 0 auto;
+  }
+
+  .right-rail > .visualizer-card:not(.is-off) .visualizer-stage {
+    flex: 1 1 0;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+  }
+
+  .right-rail > .visualizer-card:not(.is-off) .visualizer-footer {
+    flex: 0 0 auto;
+    min-height: 56px;
+    padding-block: 10px;
+  }
+}
+
+@media (max-width: 620px) {
+  .right-rail > .visualizer-card:not(.is-off) {
+    height: 340px;
+    min-height: 340px;
+    max-height: 340px;
+    flex-basis: 340px;
+  }
+}
+
