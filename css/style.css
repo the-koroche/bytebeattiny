@@ -1185,7 +1185,7 @@ body {
 
   /* Off: playback controls occupy the second row; the compact visualizer follows. */
   .workspace:has(.visualizer-card.is-off) {
-    grid-template-rows: 250px auto 56px;
+    grid-template-rows: 240px auto 56px;
   }
 
   .right-rail > .visualizer-card.is-off {
