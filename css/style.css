@@ -1006,6 +1006,7 @@ body {
     min-height: 260px;
     display: flex;
     flex-direction: column;
+    transition: height 360ms cubic-bezier(.2, 0, 0, 1), min-height 360ms cubic-bezier(.2, 0, 0, 1);
   }
 
   .right-rail > .visualizer-card:not(.is-off) .visualizer-stage {
@@ -1024,10 +1025,6 @@ body {
     overflow: hidden;
   }
 
-  .right-rail > .visualizer-card.is-off .visualizer-stage,
-  .right-rail > .visualizer-card.is-off .visualizer-footer {
-    display: none;
-  }
 }
 
 @media (max-width: 620px) {
