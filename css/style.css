@@ -997,3 +997,46 @@ body {
     grid-template-rows: minmax(320px, 1fr) auto 56px;
   }
 }
+
+
+/* Give the stacked visualizer a definite height so its canvas can receive space. */
+@media (max-width: 900px) {
+  .right-rail > .visualizer-card {
+    height: 260px;
+    min-height: 260px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .right-rail > .visualizer-card:not(.is-off) .visualizer-stage {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 150px;
+    max-height: none;
+  }
+
+  /* Off keeps only the compact heading row; the entire card body collapses. */
+  .right-rail > .visualizer-card.is-off {
+    height: 56px;
+    min-height: 56px;
+    max-height: 56px;
+    flex: 0 0 56px;
+    overflow: hidden;
+  }
+
+  .right-rail > .visualizer-card.is-off .visualizer-stage,
+  .right-rail > .visualizer-card.is-off .visualizer-footer {
+    display: none;
+  }
+}
+
+@media (max-width: 620px) {
+  .right-rail > .visualizer-card:not(.is-off) {
+    height: 240px;
+    min-height: 240px;
+  }
+
+  .right-rail > .visualizer-card:not(.is-off) .visualizer-stage {
+    min-height: 130px;
+  }
+}
