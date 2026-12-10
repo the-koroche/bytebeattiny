@@ -4,8 +4,11 @@ export function downloadFile(type, name, content) {
     const a = document.createElement("a");
     a.href = url;
     a.download = name;
+    a.hidden = true;
+    document.body.append(a);
     a.click();
-    URL.revokeObjectURL(url);
+    a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export function getDateFilename() {
