@@ -28,10 +28,9 @@
     <header class="top-app-bar">
       <a class="brand" href="./" aria-label="Bytebeat Tiny home">
         <img class="brand-logo" src="favicon.ico" alt="" width="42" height="42">
-        <span class="brand-copy"><strong>Bytebeat Tiny</strong><small>Live expression studio</small></span>
+        <span class="brand-copy"><strong>Bytebeat Tiny</strong></span>
       </a>
       <div class="top-actions">
-        <span class="connection-indicator"><span class="status-dot"></span> Ready</span>
         <button class="icon-button" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch theme">
           <span class="theme-icon" aria-hidden="true">☼</span>
         </button>
@@ -42,11 +41,9 @@
       <section class="editor-card surface-card" aria-labelledby="editor-heading">
         <div class="section-heading">
           <div>
-            <p class="eyebrow">WORKSPACE</p>
-            <h1 id="editor-heading">Expression editor</h1>
+            <h1 id="editor-heading">Editor</h1>
           </div>
           <div class="editor-actions">
-            <span class="language-chip">JavaScript · Bytebeat</span>
             <button id="download-code-button" class="tonal-button" type="button"><span aria-hidden="true">↓</span> Download</button>
           </div>
         </div>
@@ -62,7 +59,7 @@
       <div class="right-rail">
       <aside class="visualizer-card surface-card" aria-labelledby="visualizer-heading">
         <div class="section-heading compact-heading">
-          <div><p class="eyebrow">SIGNAL</p><h2 id="visualizer-heading">Visualizer</h2></div>
+          <div><h2 id="visualizer-heading">Visualizer</h2></div>
           <div class="visualizer-settings">
             <label class="sr-only" for="visualizer-type">Visualizer type</label>
             <select id="visualizer-type" class="outlined-select">
@@ -100,7 +97,7 @@
               <div class="time-input-wrap"><input id="sample-index" type="number" value="0" aria-label="Sample index"><output id="elapsed-time" class="elapsed-time">00:00.000</output></div>
             </div>
           </div>
-          <button id="export-sound-button" class="filled-button transport-export" type="button"><span aria-hidden="true">⇧</span> Export</button>
+          <button id="export-sound-button" class="filled-button transport-export" type="button">Export</button>
         </div>
         <div class="seekbar-row"><label for="seekbar">Playback position</label><input id="seekbar" class="wave-seekbar" type="range" min="0" max="1" value="0" step="1" disabled aria-label="Seek through played samples"></div>
         <div class="volume-control transport-volume">
@@ -118,7 +115,7 @@
   <div class="dialog-overlay" id="export-sound-overlay" hidden>
     <dialog class="dialog-window" id="export-sound-window" open aria-labelledby="export-heading">
       <form method="dialog" class="dialog-form">
-        <div class="dialog-heading"><p class="eyebrow">RENDER</p><h2 id="export-heading">Export audio</h2><p class="dialog-description">Render the selected time range to a WAV file.</p></div>
+        <div class="dialog-heading"><h2 id="export-heading">Export audio</h2><p class="dialog-description">Render the selected time range to a WAV file.</p></div>
         <div class="form-row"><label for="export-speed">Playback speed</label><input type="number" id="export-speed" value="1" step="any"></div>
         <div class="form-row form-row--range">
           <div class="form-field"><label for="export-range-start">Start sample</label><input type="number" id="export-range-start" value="0"></div>
