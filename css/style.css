@@ -312,7 +312,7 @@ button:disabled { opacity: .38; cursor: not-allowed !important; }
   }
 }
 
-/* Off mode collapses to a small status panel instead of reserving canvas space. */
+/* Off mode collapses the visualizer while keeping its heading available. */
 .visualizer-card.is-off {
   height: auto;
   min-height: 0;
@@ -320,13 +320,50 @@ button:disabled { opacity: .38; cursor: not-allowed !important; }
 }
 
 .visualizer-card.is-off .compact-heading {
-  padding: 14px 18px;
+  padding: 10px 18px;
   margin: 0;
 }
 
-.visualizer-card.is-off .visualizer-stage,
+.visualizer-card .visualizer-stage,
+.visualizer-card .visualizer-footer {
+  transition:
+    max-height 360ms cubic-bezier(.2, 0, 0, 1),
+    opacity 240ms ease,
+    margin 360ms cubic-bezier(.2, 0, 0, 1),
+    padding 360ms cubic-bezier(.2, 0, 0, 1);
+}
+
+.visualizer-card .visualizer-stage {
+  max-height: 1000px;
+  opacity: 1;
+}
+
+.visualizer-card .visualizer-footer {
+  max-height: 80px;
+  opacity: 1;
+  overflow: hidden;
+}
+
+.visualizer-card.is-off .visualizer-stage {
+  flex: 0 0 0;
+  height: 0;
+  min-height: 0;
+  max-height: 0;
+  margin-block: 0;
+  opacity: 0;
+}
+
 .visualizer-card.is-off .visualizer-footer {
-  display: none;
+  max-height: 0;
+  padding-block: 0;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .visualizer-card .visualizer-stage,
+  .visualizer-card .visualizer-footer {
+    transition: none;
+  }
 }
 
 @media (max-width: 900px) {
@@ -935,5 +972,28 @@ body {
 @media (max-height: 680px) and (min-width: 901px) {
   .app-shell {
     min-height: 680px;
+  }
+}
+
+
+/* In vertical layouts, move the collapsed visualizer below playback controls. */
+@media (max-width: 900px) {
+  .workspace:has(.visualizer-card.is-off) {
+    grid-template-rows: minmax(320px, 1fr) auto 56px;
+  }
+
+  .right-rail > .visualizer-card.is-off {
+    grid-row: 3;
+    min-height: 0;
+  }
+
+  .right-rail > .transport-card {
+    grid-row: 2;
+  }
+}
+
+@media (max-width: 620px) {
+  .workspace:has(.visualizer-card.is-off) {
+    grid-template-rows: minmax(320px, 1fr) auto 56px;
   }
 }
