@@ -1037,3 +1037,240 @@ body {
     min-height: 130px;
   }
 }
+
+/* Consolidated stacked layout: content-driven controls and compact editor. */
+@media (max-width: 900px) {
+  .app-shell {
+    height: auto;
+    min-height: 100svh;
+  }
+
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 250px 240px auto;
+    align-content: start;
+    height: auto;
+    min-height: 0;
+    flex: 0 0 auto;
+    gap: 14px;
+  }
+
+  .editor-card {
+    grid-column: 1;
+    grid-row: 1;
+    height: 250px;
+    min-height: 0;
+    max-height: none;
+  }
+
+  .editor-card .section-heading {
+    flex: 0 0 auto;
+    padding-block: 12px;
+  }
+
+  .code-editor {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+
+  .right-rail {
+    display: contents;
+  }
+
+  .right-rail > .visualizer-card {
+    grid-column: 1;
+    grid-row: 2;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 240px;
+    min-height: 240px;
+    max-height: none;
+    flex: none;
+    overflow: hidden;
+  }
+
+  .right-rail > .visualizer-card .visualizer-stage {
+    flex: 1 1 0;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+  }
+
+  .right-rail > .visualizer-card .compact-heading,
+  .right-rail > .visualizer-card .visualizer-footer {
+    flex: 0 0 auto;
+  }
+
+  .right-rail > .transport-card {
+    grid-column: 1;
+    grid-row: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    height: auto;
+    padding: 18px;
+    gap: 16px;
+  }
+
+  .transport-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    width: 100%;
+    min-width: 0;
+    gap: 14px;
+  }
+
+  .transport-main {
+    display: flex;
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    align-items: center;
+    min-width: 0;
+    gap: 14px;
+  }
+
+  .transport-buttons {
+    display: flex;
+    flex: 1 1 250px;
+    flex-wrap: wrap;
+    min-width: 0;
+    gap: 8px;
+  }
+
+  .time-control {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  .transport-export {
+    margin-left: auto;
+  }
+
+  .seekbar-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    min-width: 0;
+    gap: 5px;
+  }
+
+  .transport-volume {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    width: 100%;
+    min-width: 0;
+    gap: 8px 12px;
+  }
+
+  .transport-volume .volume-label {
+    grid-column: 1 / -1;
+  }
+
+  .transport-volume m-slider {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .transport-volume #volume-value {
+    align-self: center;
+  }
+
+  /* Off: playback controls occupy the second row; the compact visualizer follows. */
+  .workspace:has(.visualizer-card.is-off) {
+    grid-template-rows: 250px auto 56px;
+  }
+
+  .right-rail > .visualizer-card.is-off {
+    grid-row: 3;
+    height: 56px;
+    min-height: 56px;
+    max-height: 56px;
+    flex: none;
+  }
+
+  .right-rail > .transport-card {
+    grid-row: 3;
+  }
+
+  .workspace:has(.visualizer-card.is-off) .right-rail > .transport-card {
+    grid-row: 2;
+  }
+}
+
+@media (max-width: 620px) {
+  .workspace {
+    grid-template-rows: 230px 220px auto;
+    padding: 12px;
+    gap: 12px;
+  }
+
+  .editor-card {
+    height: 230px;
+  }
+
+  .right-rail > .visualizer-card:not(.is-off) {
+    height: 220px;
+    min-height: 220px;
+  }
+
+  .transport-card {
+    padding: 14px;
+  }
+
+  .transport-top {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .transport-main {
+    flex: 1 1 100%;
+    gap: 12px;
+  }
+
+  .transport-buttons {
+    flex: 1 1 100%;
+    gap: 7px;
+  }
+
+  .time-control {
+    flex: 1 1 100%;
+  }
+
+  .time-input-wrap {
+    flex-wrap: wrap;
+  }
+
+  .transport-export {
+    align-self: flex-start;
+  }
+
+  .workspace:has(.visualizer-card.is-off) {
+    grid-template-rows: 230px auto 56px;
+  }
+}
+
+@media (max-width: 380px) {
+  .transport-buttons {
+    gap: 5px;
+  }
+
+  .round-icon-button {
+    width: 36px;
+    height: 36px;
+  }
+
+  .transport-mode-button,
+  .transport-mode-button.is-active {
+    min-width: 40px;
+    padding-inline: 7px;
+  }
+}
