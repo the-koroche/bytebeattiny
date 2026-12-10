@@ -1048,7 +1048,7 @@ body {
   .workspace {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: 250px 240px auto;
+    grid-template-rows: 240px 240px auto;
     align-content: start;
     height: auto;
     min-height: 0;
@@ -1059,7 +1059,7 @@ body {
   .editor-card {
     grid-column: 1;
     grid-row: 1;
-    height: 250px;
+    height: 240px;
     min-height: 0;
     max-height: none;
   }
@@ -1207,13 +1207,13 @@ body {
 
 @media (max-width: 620px) {
   .workspace {
-    grid-template-rows: 230px 220px auto;
+    grid-template-rows: 210px 220px auto;
     padding: 12px;
     gap: 12px;
   }
 
   .editor-card {
-    height: 230px;
+    height: 210px;
   }
 
   .right-rail > .visualizer-card:not(.is-off) {
@@ -1254,7 +1254,7 @@ body {
   }
 
   .workspace:has(.visualizer-card.is-off) {
-    grid-template-rows: 230px auto 56px;
+    grid-template-rows: 210px auto 56px;
   }
 }
 
